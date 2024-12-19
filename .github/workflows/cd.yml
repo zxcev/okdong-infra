@@ -132,7 +132,7 @@ jobs:
           ACTOR_URL="https://github.com/${ACTOR}.png"
 
 
-          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg actor_url "$ACTOR_URL" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg title "$TITLE" --arg link "$LINK" --arg prev_tag "$PREV_TAG" --arg next_tag "$NEXT_TAG" '{
+          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg actor_url "$ACTOR_URL" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg title "$TITLE" --arg link "$LINK" --arg link_title "$LINK_TITLE" --arg prev_tag "$PREV_TAG" --arg next_tag "$NEXT_TAG" '{
             "embeds": [
               {
                 "color": ($color | tonumber),
@@ -140,7 +140,7 @@ jobs:
                 "fields": [
                    {"name": "prev tag", "value": $prev_tag, "inline": true},
                    {"name": "next tag", "value": $next_tag, "inline": true},
-                   {"name": "", "value": "[$LINK_TITLE]($LINK)", "inline": false}
+                   {"name": "", "value": "[$link_title]($link)", "inline": false}
                  ],
                 "footer": {
                   "text": "Created by \($actor) • \($created_at)",
