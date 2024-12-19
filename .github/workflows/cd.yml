@@ -77,31 +77,63 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD
 
-      # - name: Check if PR already exists
-      #   shell: bash
-      #   env:
-      #     GH_TOKEN: ${{ inputs.github_token }}
-      #   run: |
-      #     PR_EXISTS=$(gh pr list --base main --head ${{ inputs.actor }} --json number --jq '.[0].number')
-      #     if [[ -z "$PR_EXISTS" ]]; then
-      #       echo "PR about the tag `${{ inputs.next_val }}` already exists in the repo"
-      #       exit 1
-      #     fi
-
       - name: Create PR if not exists
+        id: create_pr
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          PR_BODY='Automated PR to update image tag in ${{ inputs.env }} environment
+          PR_BODY='## Automated PR to update image tag in ${{ inputs.env }} environment
           - New tag: ${{ inputs.tag }}
           - Prev tag: ${{ steps.diff.outputs.prev_tag }}
           - Environment: ${{ inputs.env }}
-          - Triggered by: ${{ github.actor }}
-          - Workflow: ${{ github.workflow }}'
-
+          triggered by ${{ github.actor }}'
           gh pr create \
             --base main \
             --head ${{ steps.branch.outputs.temp_branch_name }} \
             --title "Automated PR to update image tag(${{ inputs.env }} - ${{ inputs.tag }})" \
             --label "auto-deployment" \
             --body "$PR_BODY"
+        continue-on-error: true
+
+      - name: Delete branch on PR failure
+        if: steps.create_pr.outcome != 'success'
+        run: |
+          echo "Pull Request creation failed, deleting branch ${{ steps.branch.outputs.temp_branch_name }}"
+          git push origin --delete ${{ steps.branch.outputs.temp_branch_name }}
+
+      - name: Send Discord notification
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        if: always()
+        run: |
+          STATUS="Success"
+          COLOR=3066993
+          MESSAGE="Successfully created PR for updating image tag to ${{ inputs.tag }}"
+
+          if [ "${{ steps.create_pr.outcome }}" != "success" ]; then
+            STATUS="Failure"
+            COLOR=15158332
+            MESSAGE="Failed to create PR for updating image tag to ${{ inputs.tag }}"
+          fi
+          BRANCH="${{ steps.branch.outputs.temp_branch_name }}"
+          SHA="${{ github.sha }}"
+          CREATED_AT=$(date "+%Y/%m/%d %H:%M")
+          ACTOR="${{ github.actor }}"
+
+          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg message "$MESSAGE" '{
+            "embeds": [
+              {
+                "color": ($color | tonumber),
+                "title": "**PR Creation $status**",
+                "fields": [
+                  {"name": "Branch", "value": $branch, "inline": true},
+                   {"name": "Message", "value": $message, "inline": false},
+                  {"name": "SHA", "value": $sha, "inline": true}
+                ],
+                "footer": {
+                  "text": "Created by \($actor) | \($created_at)"
+                }
+              }
+            ]
+          }')
+          curl -X POST -H "Content-Type: application/json" -d "$JSON_PAYLOAD" "$DISCORD_WEBHOOK_URL"
