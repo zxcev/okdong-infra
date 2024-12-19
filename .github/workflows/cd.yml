@@ -21,6 +21,7 @@ on:
         default: "latest"
 env:
   CONFIG_PATH: "config.${{ inputs.env }}.yml"
+  TAG_PROPERTY: .region.${{ inputs.region }}.repository.${{ inputs.repository }}.tag
 jobs:
   update-tag:
     runs-on: ubuntu-latest
@@ -43,9 +44,9 @@ jobs:
       - name: Check and update current tag if is not duplicate
         id: diff
         run: |
-          PREV_VAL=$(yq '${{ inputs.property }}' ${{ env.CONFIG_PATH }})
+          PREV_TAG=$(yq '${{ inputs.tag }}' ${{ env.CONFIG_PATH }})
 
-          if [ "$PREV_VAL" == "${{ inputs.next_val }}" ]; then
+          if [ "$PREV_TAG" == "${{ inputs.tag }}" ]; then
             echo "should_update_tag=true" >> $GITHUB_OUTPUT
             echo "status=no_change" >> $GITHUB_OUTPUT
             exit 0
@@ -57,7 +58,7 @@ jobs:
       - name: Update tag
         # syntax issue -> \" interpolation is needed
         run: |
-          yq e -i '.region.${{ inputs.region }}.repository.${{ inputs.repository }}.tag' "$CONFIG_PATH"
+          yq e -i '${{ env.TAG_PROPERTY }}' "$CONFIG_PATH"
           echo "Updated tag from ${{ steps.diff.outputs.prev_tag }} to ${{ inputs.tag }}"
 
       - name: Make a new branch
