@@ -1,0 +1,16 @@
+{
+  "yaml.schemas": {
+    "./.schema/config.json": [
+      "config.dev.yml",
+      "config.dev.yaml",
+      "config.prod.yml",
+      "config.prod.yaml",
+      "config.stag.yml",
+      "config.stag.yaml",
+      "config.qa.yml",
+      "config.qa.yaml",
+      "config.test.yml",
+      "config.test.yaml"
+    ]
+  }
+}
