@@ -52,7 +52,7 @@ jobs:
             exit 0
           fi
 
-          echo "prev_tag=$PREV_VAL" >> $GITHUB_OUTPUT
+          echo "prev_tag=$PREV_TAG" >> $GITHUB_OUTPUT
           echo "status=ok" >> $GITHUB_OUTPUT
 
       - name: Update tag
@@ -109,26 +109,33 @@ jobs:
           STATUS="Success"
           COLOR=3066993
           MESSAGE="Successfully created PR for updating image tag to ${{ inputs.tag }}"
-
+          TITLE="Approve PR to proceed deploy"
+          LINK="<${{ github.event.pull_request.html_url }}|View PR>"
+           PREV_TAG="${{ steps.diff.outputs.prev_tag }}"
+           NEXT_TAG="${{ inputs.tag }}"
           if [ "${{ steps.create_pr.outcome }}" != "success" ]; then
             STATUS="Failure"
             COLOR=15158332
             MESSAGE="Failed to create PR for updating image tag to ${{ inputs.tag }}"
+            TITLE="PR Creation Failed"
+            LINK="<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Log>"
           fi
           BRANCH="${{ steps.branch.outputs.temp_branch_name }}"
           SHA="${{ github.sha }}"
           CREATED_AT=$(date "+%Y/%m/%d %H:%M")
           ACTOR="${{ github.actor }}"
 
-          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg message "$MESSAGE" '{
+          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg message "$MESSAGE" --arg title "$TITLE" --arg link "$LINK"  --arg prev_tag "$PREV_TAG" --arg next_tag "$NEXT_TAG" '{
             "embeds": [
               {
                 "color": ($color | tonumber),
-                "title": "**PR Creation $status**",
+                "title": $title,
                 "fields": [
                   {"name": "Branch", "value": $branch, "inline": true},
-                   {"name": "Message", "value": $message, "inline": false},
-                  {"name": "SHA", "value": $sha, "inline": true}
+                   {"name": "prev tag", "value": $prev_tag, "inline": true},
+                   {"name": "next tag", "value": $next_tag, "inline": true},
+                  {"name": "SHA", "value": $sha, "inline": true},
+                  {"name": "link", "value": $link, "inline": false}
                 ],
                 "footer": {
                   "text": "Created by \($actor) | \($created_at)"
