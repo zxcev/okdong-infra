@@ -113,6 +113,8 @@ jobs:
           LINK="[View PR](${{ github.event.pull_request.html_url }})"
           PREV_TAG="${{ steps.diff.outputs.prev_tag }}"
           NEXT_TAG="${{ inputs.tag }}"
+          LINK_TITLE="View PR"
+          LINK=${{ github.event.pull_request.html_url }}
 
           if [ "${{ steps.create_pr.outcome }}" != "success" ]; then
             STATUS="Failure"
@@ -120,6 +122,8 @@ jobs:
             MESSAGE="Failed to create PR for updating image tag to ${{ inputs.tag }}"
             TITLE="PR Creation Failed"
             LINK="[View Log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+            LINK_TITLE="View Log"
+            LINK="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           fi
           BRANCH="${{ steps.branch.outputs.temp_branch_name }}"
           SHA="${{ github.sha }}"
@@ -136,10 +140,10 @@ jobs:
                 "fields": [
                    {"name": "prev tag", "value": $prev_tag, "inline": true},
                    {"name": "next tag", "value": $next_tag, "inline": true},
-                   {"name": "", "value": $link, "inline": false}
+                   {"name": "", "value": [$LINK_TITLE]($LINK), "inline": false}
                  ],
                 "footer": {
-                  "text": "Created by \($actor) | \($created_at)",
+                  "text": "Created by \($actor) • \($created_at)",
                   "icon_url": $actor_url
                 }
               }
