@@ -127,7 +127,7 @@ jobs:
           ACTOR_URL="https://github.com/${ACTOR}.png"
           DESCRIPTION="prev tag: $PREV_TAG \nnext tag: $NEXT_TAG \n$LINK"
 
-          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg message "$MESSAGE" --arg title "$TITLE" --arg description "$DESCRIPTION" '{
+          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg actor_url "$ACTOR_URL" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg message "$MESSAGE" --arg title "$TITLE" --arg description "$DESCRIPTION" '{
             "embeds": [
               {
                 "color": ($color | tonumber),
