@@ -140,7 +140,7 @@ jobs:
                 "fields": [
                    {"name": "prev tag", "value": $prev_tag, "inline": true},
                    {"name": "next tag", "value": $next_tag, "inline": true},
-                   {"name": "", "value": [$LINK_TITLE]($LINK), "inline": false}
+                   {"name": "", "value": [$LINK_TITLE]\($LINK\), "inline": false}
                  ],
                 "footer": {
                   "text": "Created by \($actor) • \($created_at)",
