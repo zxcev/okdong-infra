@@ -86,7 +86,7 @@ jobs:
           - New tag: ${{ inputs.tag }}
           - Prev tag: ${{ steps.diff.outputs.prev_tag }}
           - Environment: ${{ inputs.env }}
-          triggered by ${{ github.actor }}'
+          - Triggered by ${{ github.actor }}'
           gh pr create \
             --base main \
             --head ${{ steps.branch.outputs.temp_branch_name }} \
@@ -131,11 +131,11 @@ jobs:
               {
                 "color": ($color | tonumber),
                 "title": $title,
+                "description": $link,
                 "fields": [
                    {"name": "prev tag", "value": $prev_tag, "inline": true},
-                   {"name": "next tag", "value": $next_tag, "inline": true},
-                   {"name": "Link", "value": $link, "inline": false}
-                ],
+                   {"name": "next tag", "value": $next_tag, "inline": true}
+                 ],
                 "footer": {
                   "text": "Created by \($actor) | \($created_at)",
                   "icon_url": $actor_url
