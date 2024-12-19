@@ -131,11 +131,11 @@ jobs:
               {
                 "color": ($color | tonumber),
                 "title": $title,
-                "description": $link,
-                "fields": [
-                   {"name": "prev tag", "value": $prev_tag, "inline": true},
-                   {"name": "next tag", "value": $next_tag, "inline": true}
-                 ],
+                 "description": "\
+                 prev tag: \($prev_tag) \n \
+                 next tag: \($next_tag) \n \
+                 \($link)\
+                ",
                 "footer": {
                   "text": "Created by \($actor) | \($created_at)",
                   "icon_url": $actor_url
