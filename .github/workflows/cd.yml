@@ -110,49 +110,38 @@ jobs:
           COLOR=3066993
           MESSAGE="Successfully created PR for updating image tag to ${{ inputs.tag }}"
           TITLE="Approve PR to proceed deploy"
-          LINK="<${{ github.event.pull_request.html_url }}|View PR>"
-           PREV_TAG="${{ steps.diff.outputs.prev_tag }}"
-           NEXT_TAG="${{ inputs.tag }}"
+          LINK="[View PR](${{ github.event.pull_request.html_url }})"
+          PREV_TAG="${{ steps.diff.outputs.prev_tag }}"
+          NEXT_TAG="${{ inputs.tag }}"
+
           if [ "${{ steps.create_pr.outcome }}" != "success" ]; then
             STATUS="Failure"
             COLOR=15158332
             MESSAGE="Failed to create PR for updating image tag to ${{ inputs.tag }}"
             TITLE="PR Creation Failed"
-            LINK="<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Log>"
+            LINK="[View Log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
           fi
           BRANCH="${{ steps.branch.outputs.temp_branch_name }}"
           SHA="${{ github.sha }}"
           CREATED_AT=$(date "+%Y/%m/%d %H:%M")
           ACTOR="${{ github.actor }}"
           ACTOR_URL="https://github.com/${ACTOR}.png"
-          DESCRIPTION="prev tag: $PREV_TAG \nnext tag: $NEXT_TAG \n$LINK"
 
-          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg actor_url "$ACTOR_URL" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg message "$MESSAGE" --arg title "$TITLE" --arg link "$LINK" --arg prev_tag "$PREV_TAG" --arg next_tag "$NEXT_TAG" '{
+
+          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg actor_url "$ACTOR_URL" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg title "$TITLE" --arg link "$LINK" --arg prev_tag "$PREV_TAG" --arg next_tag "$NEXT_TAG" '{
             "embeds": [
               {
                 "color": ($color | tonumber),
                 "title": $title,
                 "fields": [
                    {"name": "prev tag", "value": $prev_tag, "inline": true},
-                   {"name": "next tag", "value": $next_tag, "inline": true}
+                   {"name": "next tag", "value": $next_tag, "inline": true},
+                   {"name": "", "value": $link, "inline": false}
                  ],
                 "footer": {
                   "text": "Created by \($actor) | \($created_at)",
                   "icon_url": $actor_url
                 }
-              }
-            ],
-            "components": [
-              {
-                "type": 1,
-                "components": [
-                  {
-                    "type": 2,
-                    "label": "View PR",
-                     "style": 5,
-                    "url": $link
-                  }
-                ]
               }
             ]
           }')
