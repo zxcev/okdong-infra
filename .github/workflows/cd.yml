@@ -1,0 +1,62 @@
+name: Update Tag and Create PR
+
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        description: "Environment (e.g., dev, prod)"
+        required: true
+        default: "dev"
+      region:
+        description: "Region (e.g., asne3, asne1)"
+        required: true
+        default: "asne3"
+      repository:
+        description: "Repository (frontend, backend)"
+        required: true
+        default: "frontend"
+      tag:
+        description: "New tag value"
+        required: true
+        default: "latest"
+
+jobs:
+  update-tag:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install yq
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pip
+          pip3 install yq
+
+      - name: Update tag in config.<env>.yml
+        id: update_tag
+        run: |
+          env=${{ github.event.inputs.env }}
+          region=${{ github.event.inputs.region }}
+          repository=${{ github.event.inputs.repository }}
+          tag=${{ github.event.inputs.tag }}
+          yq eval ".region.${region}.repository.${repository}.tag = \"${tag}\"" -i config.${env}.yml
+
+      - name: Commit changes
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git switch -c update-tag-${{ github.event.inputs.env }}-${{ github.event.inputs.region }}-${{ github.event.inputs.repository }}
+          git add config.${{ github.event.inputs.env }}.yml
+          git commit -m "Update ${repository} tag to ${tag} in ${region} for ${env} environment"
+          git push --set-upstream origin update-tag-${{ github.event.inputs.env }}-${{ github.event.inputs.region }}-${{ github.event.inputs.repository }}
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "[Automated PR] Update ${repository} tag to ${tag} in ${region} for ${env} environment"
+          branch: update-tag-${{ github.event.inputs.env }}-${{ github.event.inputs.region }}-${{ github.event.inputs.repository }}
+          title: "Update ${repository} tag to ${tag} in ${region} for ${env} environment"
+          body: "This PR updates the ${repository} tag to ${tag} in the ${region} region for the ${env} environment."
