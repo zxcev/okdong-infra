@@ -127,16 +127,32 @@ jobs:
           ACTOR_URL="https://github.com/${ACTOR}.png"
           DESCRIPTION="prev tag: $PREV_TAG \nnext tag: $NEXT_TAG \n$LINK"
 
-          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg actor_url "$ACTOR_URL" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg message "$MESSAGE" --arg title "$TITLE" --arg description "$DESCRIPTION" '{
+          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg actor_url "$ACTOR_URL" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg message "$MESSAGE" --arg title "$TITLE" --arg link "$LINK" --arg prev_tag "$PREV_TAG" --arg next_tag "$NEXT_TAG" '{
             "embeds": [
               {
                 "color": ($color | tonumber),
                 "title": $title,
-                 "description": $description,
+                "fields": [
+                   {"name": "prev tag", "value": $prev_tag, "inline": true},
+                   {"name": "next tag", "value": $next_tag, "inline": true}
+                 ],
                 "footer": {
                   "text": "Created by \($actor) | \($created_at)",
                   "icon_url": $actor_url
                 }
+              }
+            ],
+            "components": [
+              {
+                "type": 1,
+                "components": [
+                  {
+                    "type": 2,
+                    "label": "View PR",
+                     "style": 5,
+                    "url": $link
+                  }
+                ]
               }
             ]
           }')
