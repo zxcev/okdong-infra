@@ -95,11 +95,14 @@ jobs:
         run: |
           PR_BODY="Automated PR to update image tag in ${{ inputs.env }} environment
           - New tag: ${{ inputs.tag }}
+          - Prev tag: ${{ steps.diff.outputs.prev_tag }}
           - Environment: ${{ inputs.env }}
-          - Triggered by: ${{ github.event_name }}"
+          - Triggered by: ${{ github.actor }}"
+          - Workflow: ${{ github.workflow }}"
 
           gh pr create \
             --base main \
             --head ${{ steps.branch.outputs.temp_branch_name }} \
             --title "Automated PR to update image tag(${{ inputs.env }} - ${{ inputs.tag }})" \
+            --label "auto-deployment" \
             --body "$PR_BODY"
