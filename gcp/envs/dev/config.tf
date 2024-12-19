@@ -1,0 +1,17 @@
+data "local_file" "config" {
+  filename = "${path.module}/../../../config.dev.yml"
+}
+
+locals {
+
+  _artifact_registry_url = module.artifact_registry.artifact_registry_url
+  config                 = yamldecode(data.local_file.config.content)
+  frontend_image         = local.config.region.asne3.repository.frontend.name
+  frontend_tag           = local.config.region.asne3.repository.frontend.tag
+  backend_name           = local.config.region.asne3.repository.backend.name
+  backend_tag            = local.config.region.asne3.repository.backend.tag
+  backend_image_url      = "${local._artifact_registry_url}/${local.backend_name}:${local.backend_tag}"
+  backend_port           = 80
+  backend_container_port = 3000
+
+}

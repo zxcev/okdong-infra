@@ -1,0 +1,86 @@
+module "network" {
+  source      = "../../modules/network"
+  project_id  = var.gcp_project_id
+  region      = var.gcp_region
+  name_prefix = local.name_prefix
+  shared_tags = {}
+}
+
+module "backend_cloud_run" {
+  depends_on   = [module.sql]
+  source       = "../../modules/cloud_run"
+  project_id   = var.gcp_project_id
+  shared_tags  = local.shared_tags
+  service_name = local.backend_name
+  image_url    = local.backend_image_url
+  # image_url = "nginx:latest"
+  region         = var.gcp_region
+  container_port = local.backend_container_port
+  # container_port = 80
+  name_prefix       = local.name_prefix
+  env               = var.env
+  envs              = local.backend_envs
+  health_check_path = "/api/healthz"
+  # health_check_path = "/"
+  vpc_connector_id = module.database_vpc_connector.id
+  roles = [
+    module.sql.allow_cloud_sql_custom_role_name
+  ]
+}
+
+module "database_vpc_connector" {
+  source = "../../modules/vpc_connector"
+
+  env            = var.env
+  name_prefix    = local.name_prefix
+  project_id     = var.gcp_project_id
+  connector_name = "private"
+  # 반드시 network와 겹치지 않는 사설 대역망, /28 사용
+  network_cidr      = "172.16.0.0/28"
+  region            = var.gcp_region
+  network_self_link = module.network.network_self_link
+}
+
+module "sql" {
+  source     = "../../modules/cloud_sql"
+  depends_on = [module.network]
+
+  service_name          = local.service_names["okdong"]
+  name_prefix           = local.name_prefix
+  network_name          = module.network.network_name
+  network_self_link     = module.network.network_self_link
+  network_prefix_length = module.network.network_prefix_length
+  env                   = var.env
+  project_id            = var.gcp_project_id
+  db_username           = google_runtimeconfig_variable.db_username.text
+  db_password           = data.google_secret_manager_secret_version.db_password.secret_data
+  db_name               = google_runtimeconfig_variable.db_name.text
+  region                = var.gcp_region
+  shared_tags           = local.shared_tags
+  db_tier               = "db-f1-micro"
+}
+
+module "clb" {
+  source = "../../modules/clb"
+
+  project_id  = var.gcp_project_id
+  env         = var.env
+  name_prefix = local.name_prefix
+  region      = var.gcp_region
+  shared_tags = local.shared_tags
+  use_domain  = false
+  # domain_name           = data.terraform_remote_state.global.outputs.domain_name
+  # fqdn                  = data.terraform_remote_state.global.outputs.fqdn
+  # dns_managed_zone_name = data.terraform_remote_state.global.outputs.dns_managed_zone_name
+  cloud_run_network_endpoint_group_id = module.backend_cloud_run.cloud_run_network_endpoint_group_id
+}
+
+module "artifact_registry" {
+  source = "../../modules/artifact_registry"
+
+  project_id  = var.gcp_project_id
+  repo_name   = "okdong"
+  name_prefix = local.name_prefix
+  region      = var.gcp_region
+  shared_tags = local.shared_tags
+}
