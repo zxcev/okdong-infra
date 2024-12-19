@@ -74,7 +74,6 @@ jobs:
         run: |
           git add .
           git commit -m "[✅Automated Job] Update image tag to ${{ inputs.tag }}"
-          git remote -v
           git pull --rebase origin main
           git push origin HEAD
 
@@ -97,8 +96,8 @@ jobs:
           - New tag: ${{ inputs.tag }}
           - Prev tag: ${{ steps.diff.outputs.prev_tag }}
           - Environment: ${{ inputs.env }}
-          - Triggered by: ${{ github.actor }}"
-          - Workflow: ${{ github.workflow }}"
+          - Triggered by: ${{ github.actor }}
+          - Workflow: ${{ github.workflow }}
 
           gh pr create \
             --base main \
