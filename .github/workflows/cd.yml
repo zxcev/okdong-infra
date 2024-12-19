@@ -91,7 +91,7 @@ jobs:
 
       - name: Create PR if not exists
         env:
-          GH_TOKEN: ${{ github.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           PR_BODY="Automated PR to update image tag in ${{ inputs.env }} environment
           - New tag: ${{ inputs.tag }}
