@@ -18,7 +18,7 @@ on:
       tag:
         description: "New tag value"
         required: true
-        default: "latest"
+        default: ""
 env:
   CONFIG_PATH: "config.${{ inputs.env }}.yml"
   TAG_PROPERTY: .region.${{ inputs.region }}.repository.${{ inputs.repository }}.tag
@@ -44,7 +44,7 @@ jobs:
       - name: Check and update current tag if is not duplicate
         id: diff
         run: |
-          PREV_TAG=$(yq '${{ inputs.tag }}' ${{ env.CONFIG_PATH }})
+          PREV_TAG=$(yq '${{ env.TAG_PROPERTY }}' ${{ env.CONFIG_PATH }})
 
           if [ "$PREV_TAG" == "${{ inputs.tag }}" ]; then
             echo "should_update_tag=true" >> $GITHUB_OUTPUT
