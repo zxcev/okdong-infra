@@ -92,12 +92,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          PR_BODY="Automated PR to update image tag in ${{ inputs.env }} environment
+          PR_BODY='Automated PR to update image tag in ${{ inputs.env }} environment
           - New tag: ${{ inputs.tag }}
           - Prev tag: ${{ steps.diff.outputs.prev_tag }}
           - Environment: ${{ inputs.env }}
           - Triggered by: ${{ github.actor }}
-          - Workflow: ${{ github.workflow }}
+          - Workflow: ${{ github.workflow }}'
 
           gh pr create \
             --base main \
