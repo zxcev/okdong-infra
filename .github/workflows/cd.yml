@@ -28,11 +28,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install yq
+      - name: Download yq
+        id: download_yq
         run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-pip
-          pip3 install yq
+          yq_version="v4.40.5"
+          yq_arch="linux_amd64"
+          wget "https://github.com/mikefarah/yq/releases/download/${yq_version}/yq_${yq_arch}" -O yq
+          chmod +x yq
+          echo "YQ_PATH=$(pwd)/yq" >> $GITHUB_ENV
 
       - name: Update tag in config.<env>.yml
         id: update_tag
@@ -41,7 +44,7 @@ jobs:
           region=${{ github.event.inputs.region }}
           repository=${{ github.event.inputs.repository }}
           tag=${{ github.event.inputs.tag }}
-          yq eval ".region.${region}.repository.${repository}.tag = \"${tag}\"" -i config.${env}.yml
+          ${{ env.YQ_PATH }} eval ".region.${region}.repository.${repository}.tag = \"${tag}\"" -i config.${env}.yml
 
       - name: Commit changes
         run: |
