@@ -22,6 +22,7 @@ on:
 env:
   CONFIG_PATH: "config.${{ inputs.env }}.yml"
   TAG_PROPERTY: .region.${{ inputs.region }}.repository.${{ inputs.repository }}.tag
+  TAG: $(echo "${{ inputs.tag }}" | sed 's/[ \t]//g')
 jobs:
   update-tag:
     runs-on: ubuntu-latest
@@ -46,7 +47,7 @@ jobs:
         run: |
           PREV_TAG=$(yq '${{ env.TAG_PROPERTY }}' ${{ env.CONFIG_PATH }})
 
-          if [ "$PREV_TAG" == "${{ inputs.tag }}" ]; then
+          if [ "$PREV_TAG" == "${{ env.TAG }}" ]; then
             echo "should_update_tag=true" >> $GITHUB_OUTPUT
             echo "status=no_change" >> $GITHUB_OUTPUT
             exit 0
@@ -59,7 +60,7 @@ jobs:
         # syntax issue -> \" interpolation is needed
         run: |
           yq e -i '${{ env.TAG_PROPERTY }}' "$CONFIG_PATH"
-          echo "Updated tag from ${{ steps.diff.outputs.prev_tag }} to ${{ inputs.tag }}"
+          echo "Updated tag from ${{ steps.diff.outputs.prev_tag }} to ${{ env.TAG }}"
 
       - name: Make a new branch
         id: branch
@@ -73,7 +74,7 @@ jobs:
       - name: Push to the temporary branch
         run: |
           git add .
-          git commit -m "[✅Automated Job] Update image tag to ${{ inputs.tag }}"
+          git commit -m "[✅Automated Job] Update image tag to ${{ env.TAG }}"
           git pull --rebase origin main
           git push origin HEAD
 
@@ -83,14 +84,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           PR_BODY='## Automated PR to update image tag in ${{ inputs.env }} environment
-          - New tag: ${{ inputs.tag }}
+          - New tag: ${{ env.TAG }}
           - Prev tag: ${{ steps.diff.outputs.prev_tag }}
           - Environment: ${{ inputs.env }}
           - Triggered by ${{ github.actor }}'
+
           gh pr create \
             --base main \
             --head ${{ steps.branch.outputs.temp_branch_name }} \
-            --title "Automated PR to update image tag(${{ inputs.env }} - ${{ inputs.tag }})" \
+            --title "Automated PR to update image tag(${{ inputs.env }} - ${{ env.TAG }})" \
             --label "auto-deployment" \
             --body "$PR_BODY"
         continue-on-error: true
@@ -108,18 +110,18 @@ jobs:
         run: |
           STATUS="Success"
           COLOR=3066993
-          MESSAGE="Successfully created PR for updating image tag to ${{ inputs.tag }}"
+          MESSAGE="Successfully created PR for updating image tag to ${{ env.TAG }}"
           TITLE="Approve PR to proceed deploy"
           LINK="[View PR](${{ github.event.pull_request.html_url }})"
           PREV_TAG="${{ steps.diff.outputs.prev_tag }}"
-          NEXT_TAG="${{ inputs.tag }}"
+          NEXT_TAG="${{ env.TAG }}"
           LINK_TITLE="View PR"
           LINK=${{ github.event.pull_request.html_url }}
 
           if [ "${{ steps.create_pr.outcome }}" != "success" ]; then
             STATUS="Failure"
             COLOR=15158332
-            MESSAGE="Failed to create PR for updating image tag to ${{ inputs.tag }}"
+            MESSAGE="Failed to create PR for updating image tag to ${{ env.TAG }}"
             TITLE="PR Creation Failed"
             LINK="[View Log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
             LINK_TITLE="View Log"
@@ -130,7 +132,6 @@ jobs:
           CREATED_AT=$(date "+%Y/%m/%d %H:%M")
           ACTOR="${{ github.actor }}"
           ACTOR_URL="https://github.com/${ACTOR}.png"
-
 
           JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg actor_url "$ACTOR_URL" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg title "$TITLE" --arg link "$LINK" --arg link_title "$LINK_TITLE" --arg prev_tag "$PREV_TAG" --arg next_tag "$NEXT_TAG" '{
             "embeds": [
