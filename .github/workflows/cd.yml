@@ -124,21 +124,21 @@ jobs:
           SHA="${{ github.sha }}"
           CREATED_AT=$(date "+%Y/%m/%d %H:%M")
           ACTOR="${{ github.actor }}"
+          ACTOR_URL="https://github.com/${ACTOR}.png"
 
-          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg message "$MESSAGE" --arg title "$TITLE" --arg link "$LINK"  --arg prev_tag "$PREV_TAG" --arg next_tag "$NEXT_TAG" '{
+          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg actor_url "$ACTOR_URL" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg message "$MESSAGE" --arg title "$TITLE" --arg link "$LINK"  --arg prev_tag "$PREV_TAG" --arg next_tag "$NEXT_TAG" '{
             "embeds": [
               {
                 "color": ($color | tonumber),
                 "title": $title,
                 "fields": [
-                  {"name": "Branch", "value": $branch, "inline": true},
                    {"name": "prev tag", "value": $prev_tag, "inline": true},
                    {"name": "next tag", "value": $next_tag, "inline": true},
-                  {"name": "SHA", "value": $sha, "inline": true},
-                  {"name": "link", "value": $link, "inline": false}
+                   {"name": "Link", "value": $link, "inline": false}
                 ],
                 "footer": {
-                  "text": "Created by \($actor) | \($created_at)"
+                  "text": "Created by \($actor) | \($created_at)",
+                  "icon_url": $actor_url
                 }
               }
             ]
