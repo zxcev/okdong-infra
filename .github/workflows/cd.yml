@@ -102,11 +102,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           BRANCH_NAME=${{ steps.branch.outputs.temp_branch_name }}
-          PR_NUMBER=$(gh pr list --head ${{ github.ref_name }} --base "$BRANCH_NAME" --json number --jq '.[0].number'  )
-          PR_URL=$(gh pr list --head ${{ github.ref_name }} --base "$BRANCH_NAME" --json url --jq '.[0].url' )
+          PR_NUMBER=$(gh pr list --head "$BRANCH_NAME" --base ${{ github.base_ref }} --json number --jq '.[0].number')
+          PR_URL=$(gh pr list --head "$BRANCH_NAME" --base ${{ github.base_ref }} --json url --jq '.[0].url')
 
           echo "BRANCH_NAME=$BRANCH_NAME"
           echo "github.ref_name=${{ github.ref_name }}"
+          echo "github.base_ref=${{ github.base_ref }}"
           echo "PR_NUMBER=$PR_NUMBER"
           echo "PR_URL=$PR_URL"
 
