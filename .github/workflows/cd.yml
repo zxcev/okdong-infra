@@ -96,26 +96,24 @@ jobs:
             --body "$PR_BODY"
         continue-on-error: true
 
-      - name: Find PR URL
-        id: find_pr_url
+      - name: Get Current Branch PR
+        id: get_pr
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH_NAME: ${{ github.ref_name }}
-          REPO: ${{ github.repository }}
         run: |
-          echo "Current branch: $BRANCH_NAME"
-          echo "Repository: $REPO"
+          PR_NUMBER=$(gh pr list --head "${{ github.ref_name }}" --base main --json number --jq '.[0].number'  )
+          PR_URL=$(gh pr list --head "${{ github.ref_name }}" --base main --json html_url --jq '.[0].html_url' )
 
-          PR_URL=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" \
-          -H "Accept: application/vnd.github.v3+json" \
-          "https://api.github.com/repos/$REPO/pulls?head=${{ github.repository_owner }}:$BRANCH_NAME" \
-          | jq -r '.[0].html_url')
-
-          if [ "$PR_URL" != "null" ]; then
-            echo "Pull Request URL: $PR_URL"
-            echo "PR_URL=$PR_URL" >> $GITHUB_ENV
+          if [[ -z "$PR_NUMBER" ]]; then
+           echo "pr_exists=false" >> $GITHUB_OUTPUT
+            echo "No Pull Request found for branch $BRANCH_NAME"
           else
-            echo "No Pull Request found for this branch."
+            echo "pr_exists=true" >> $GITHUB_OUTPUT
+            echo "pr_number=$PR_NUMBER" >> $GITHUB_OUTPUT
+             echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
+            echo "Pull Request number: $PR_NUMBER"
+             echo "Pull Request url: $PR_URL"
+
           fi
 
       - name: Delete branch on PR failure
@@ -136,7 +134,7 @@ jobs:
           PREV_TAG="${{ steps.diff.outputs.prev_tag }}"
           NEXT_TAG="${{ inputs.tag }}"
           LINK_TITLE="View PR"
-          LINK=${{ steps.find_pr_url.outputs.PR_URL }}
+          LINK=${{ steps.get_pr.outputs.pr_url }}
 
           if [ "${{ steps.create_pr.outcome }}" != "success" ]; then
             STATUS="Failure"
