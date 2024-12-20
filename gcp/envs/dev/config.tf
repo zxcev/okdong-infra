@@ -15,3 +15,18 @@ locals {
   backend_container_port = 3000
 
 }
+
+module "backend_secrets" {
+  source = "../../modules/secrets"
+
+  # config_keys             = ["repository", local.backend_name]
+  project_id       = var.gcp_project_id
+  env              = var.env
+  secret_file_path = "${path.module}/../../../secret_keys.yml"
+  yaml_key         = ".repository.backend"
+}
+
+output "backend_secrets" {
+  sensitive = true
+  value     = module.backend_secrets.secrets
+}
