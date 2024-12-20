@@ -101,9 +101,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [[ "${{ github.event }}" == "pull_request" ]]; then
+            BASE_REF=${{ github.base_ref }}
+          else
+            BASE_REF=${{ github.ref_name }}
+          fi
           BRANCH_NAME=${{ steps.branch.outputs.temp_branch_name }}
-          PR_NUMBER=$(gh pr list --head "$BRANCH_NAME" --base ${{ github.base_ref }} --json number --jq '.[0].number')
-          PR_URL=$(gh pr list --head "$BRANCH_NAME" --base ${{ github.base_ref }} --json url --jq '.[0].url')
+          echo "BASE_REF=$BASE_REF"
+
+          PR_NUMBER=$(gh pr list --head "$BRANCH_NAME" --base $BASE_REF --json number --jq '.[0].number')
+          PR_URL=$(gh pr list --head "$BRANCH_NAME" --base $BASE_REF --json url --jq '.[0].url')
 
           echo "BRANCH_NAME=$BRANCH_NAME"
           echo "github.ref_name=${{ github.ref_name }}"
