@@ -67,7 +67,7 @@ jobs:
       - name: Update tag
         # syntax issue -> \" interpolation is needed
         run: |
-          yq -iy '${{ env.TAG_PROPERTY }} = "${{ github.event.inputs.tag }}"' "$CONFIG_PATH"
+          yq -i '${{ env.TAG_PROPERTY }} = "${{ github.event.inputs.tag }}"' "$CONFIG_PATH"
           echo "Updated tag from ${{ steps.diff.outputs.prev_tag }} to ${{ inputs.tag }}"
 
       - name: Push to the temporary branch
