@@ -78,7 +78,7 @@ jobs:
       - name: Update tag
         # syntax issue -> \" interpolation is needed
         run: |
-          yq -i '.region.${{ env.REGION }}.repository.${{ env.REPOSITORY }}.tag = "${{ env.TAG }}"' "$CONFIG_PATH"
+          yq -i '.region.${{ env.REGION }}.repository.${{ env.REPOSITORY }}.tag = "${{ env.TAG }}"' "config.${{ env.ENV }}.yml"
           echo "Updated tag from ${{ steps.diff.outputs.prev_tag }} to ${{ env.TAG }}"
 
       - name: Push to the temporary branch
