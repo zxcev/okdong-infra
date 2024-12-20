@@ -55,20 +55,20 @@ jobs:
           echo "prev_tag=$PREV_TAG" >> $GITHUB_OUTPUT
           echo "status=ok" >> $GITHUB_OUTPUT
 
-      - name: Update tag
-        # syntax issue -> \" interpolation is needed
-        run: |
-          yq e -i '${{ env.TAG_PROPERTY }}' "$CONFIG_PATH"
-          echo "Updated tag from ${{ steps.diff.outputs.prev_tag }} to ${{ inputs.tag }}"
-
       - name: Make a new branch
         id: branch
         run: |
           TEMP_BRANCH_NAME="update-image-tag-${{ inputs.tag }}"
           echo "temp_branch_name=$TEMP_BRANCH_NAME" >> $GITHUB_OUTPUT
-          git checkout -b "$TEMP_BRANCH_NAME"
+          git switch -c "$TEMP_BRANCH_NAME"
           git config --global user.name ${{ github.actor }}
           git config --global user.email ${{ github.actor }}@users.noreply.github.com
+
+      - name: Update tag
+        # syntax issue -> \" interpolation is needed
+        run: |
+          yq e -i '${{ env.TAG_PROPERTY }} = ${{ github.event.inputs.tag }}' "$CONFIG_PATH"
+          echo "Updated tag from ${{ steps.diff.outputs.prev_tag }} to ${{ inputs.tag }}"
 
       - name: Push to the temporary branch
         run: |
