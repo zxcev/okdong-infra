@@ -89,7 +89,7 @@ jobs:
           - Triggered by ${{ github.actor }}'
 
           gh pr create \
-            --base main \
+            --base ${{ github.ref_name }} \
             --head ${{ steps.branch.outputs.temp_branch_name }} \
             --title "Automated PR to update image tag(${{ inputs.env }} - ${{ inputs.tag }})" \
             --label "auto-deployment" \
@@ -101,9 +101,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          BRANCH_NAME=$(git branch --show-current)
+          BRANCH_NAME=${{ steps.branch.outputs.temp_branch_name }}
           PR_NUMBER=$(gh pr list --head ${{ github.ref_name }} --base "$BRANCH_NAME" --json number --jq '.[0].number'  )
           PR_URL=$(gh pr list --head ${{ github.ref_name }} --base "$BRANCH_NAME" --json url --jq '.[0].url' )
+
+          echo "BRANCH_NAME=$BRANCH_NAME"
+          echo "github.ref_name=${{ github.ref_name }}"
+          echo "PR_NUMBER=$PR_NUMBER"
+          echo "PR_URL=$PR_URL"
 
           if [[ -z "$PR_NUMBER" ]]; then
            echo "pr_exists=false" >> $GITHUB_OUTPUT
