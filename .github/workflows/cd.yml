@@ -96,6 +96,28 @@ jobs:
             --body "$PR_BODY"
         continue-on-error: true
 
+      - name: Find PR URL
+        id: find_pr_url
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH_NAME: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          echo "Current branch: $BRANCH_NAME"
+          echo "Repository: $REPO"
+
+          PR_URL=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" \
+          -H "Accept: application/vnd.github.v3+json" \
+          "https://api.github.com/repos/$REPO/pulls?head=${{ github.repository_owner }}:$BRANCH_NAME" \
+          | jq -r '.[0].html_url')
+
+          if [ "$PR_URL" != "null" ]; then
+            echo "Pull Request URL: $PR_URL"
+            echo "PR_URL=$PR_URL" >> $GITHUB_ENV
+          else
+            echo "No Pull Request found for this branch."
+          fi
+
       - name: Delete branch on PR failure
         if: steps.create_pr.outcome != 'success'
         run: |
@@ -111,18 +133,16 @@ jobs:
           COLOR=3066993
           MESSAGE="Successfully created PR for updating image tag to ${{ inputs.tag }}"
           TITLE="Approve PR to proceed deploy"
-          LINK="[View PR](${{ github.event.pull_request.html_url }})"
           PREV_TAG="${{ steps.diff.outputs.prev_tag }}"
           NEXT_TAG="${{ inputs.tag }}"
           LINK_TITLE="View PR"
-          LINK=${{ github.event.pull_request.html_url }}
+          LINK=${{ steps.find_pr_url.outputs.PR_URL }}
 
           if [ "${{ steps.create_pr.outcome }}" != "success" ]; then
             STATUS="Failure"
             COLOR=15158332
             MESSAGE="Failed to create PR for updating image tag to ${{ inputs.tag }}"
             TITLE="PR Creation Failed"
-            LINK="[View Log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
             LINK_TITLE="View Log"
             LINK="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           fi
