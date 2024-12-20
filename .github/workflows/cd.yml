@@ -18,7 +18,11 @@ on:
       tag:
         description: "New tag value"
         required: true
-        default: ""
+
+  # trigger the workflow when a repository_dispatch event is sent
+  repository_dispatch:
+    types: [update-tag]
+
 env:
   CONFIG_PATH: "config.${{ inputs.env }}.yml"
   TAG_PROPERTY: .region.${{ inputs.region }}.repository.${{ inputs.repository }}.tag
