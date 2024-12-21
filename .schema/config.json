@@ -6,128 +6,87 @@
       "type": "object",
       "properties": {
         "asne1": {
-          "type": "object",
-          "properties": {
-            "repository": {
-              "type": "object",
-              "properties": {
-                "frontend": {
-                  "type": "object",
-                  "properties": {
-                    "name": {
-                      "type": "string",
-                      "description": "Name of the frontend repository"
-                    },
-                    "tag": {
-                      "type": "string",
-                      "description": "Tag for the frontend repository"
-                    }
-                  },
-                  "required": ["name", "tag"]
-                },
-                "backend": {
-                  "type": "object",
-                  "properties": {
-                    "name": {
-                      "type": "string",
-                      "description": "Name of the backend repository"
-                    },
-                    "tag": {
-                      "type": "string",
-                      "description": "Tag for the backend repository"
-                    }
-                  },
-                  "required": ["name", "tag"]
-                }
-              },
-              "required": ["frontend", "backend"]
-            }
-          },
-          "required": ["repository"]
+          "$ref": "#/definitions/repository_structure"
         },
         "asne2": {
-          "type": "object",
-          "properties": {
-            "repository": {
-              "type": "object",
-              "properties": {
-                "frontend": {
-                  "type": "object",
-                  "properties": {
-                    "name": {
-                      "type": "string",
-                      "description": "Name of the frontend repository"
-                    },
-                    "tag": {
-                      "type": "string",
-                      "description": "Tag for the frontend repository"
-                    }
-                  },
-                  "required": ["name", "tag"]
-                },
-                "backend": {
-                  "type": "object",
-                  "properties": {
-                    "name": {
-                      "type": "string",
-                      "description": "Name of the backend repository"
-                    },
-                    "tag": {
-                      "type": "string",
-                      "description": "Tag for the backend repository"
-                    }
-                  },
-                  "required": ["name", "tag"]
-                }
-              },
-              "required": ["frontend", "backend"]
-            }
-          },
-          "required": ["repository"]
+          "$ref": "#/definitions/repository_structure"
         },
         "asne3": {
-          "type": "object",
-          "properties": {
-            "repository": {
-              "type": "object",
-              "properties": {
-                "frontend": {
-                  "type": "object",
-                  "properties": {
-                    "name": {
-                      "type": "string",
-                      "description": "Name of the frontend repository"
-                    },
-                    "tag": {
-                      "type": "string",
-                      "description": "Tag for the frontend repository"
-                    }
-                  },
-                  "required": ["name", "tag"]
-                },
-                "backend": {
-                  "type": "object",
-                  "properties": {
-                    "name": {
-                      "type": "string",
-                      "description": "Name of the backend repository"
-                    },
-                    "tag": {
-                      "type": "string",
-                      "description": "Tag for the backend repository"
-                    }
-                  },
-                  "required": ["name", "tag"]
-                }
-              },
-              "required": ["frontend", "backend"]
-            }
-          },
-          "required": ["repository"]
+          "$ref": "#/definitions/repository_structure"
         }
       },
-      "required": ["asne3"]
+      "required": [
+        "asne3"
+      ]
     }
   },
-  "required": ["region"]
+  "required": [
+    "region"
+  ],
+  "definitions": {
+    "repository_structure": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "object",
+          "properties": {
+            "frontend": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/repository_common"
+                },
+                {
+                  "type": "object"
+                }
+              ],
+              "required": ["name", "tag"]
+            },
+            "backend": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/repository_common"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                  }
+                }
+              ],
+              "required": ["name", "tag"]
+            }
+          },
+          "required": [
+            "frontend",
+            "backend"
+          ]
+        }
+      },
+      "required": ["repository"]
+    },
+    "repository_common": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the repository"
+        },
+        "tag": {
+          "type": "string",
+          "description": "Tag for the repository"
+        },
+        "secret-keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of secret keys for the repository"
+        }
+      },
+      "required": [
+        "name",
+        "tag",
+        "secret-keys"
+      ]
+    }
+  }
 }

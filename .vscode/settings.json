@@ -11,6 +11,14 @@
       "config.qa.yaml",
       "config.test.yml",
       "config.test.yaml"
-    ]
-  }
+    ],
+  "./.schema/secret_keys.yml": [
+    "secret_keys.dev.yml",
+    "secret_keys.prod.yml"
+  ]
+ },
+ "[json]": {
+  "editor.defaultFormatter": "dprint.dprint"
+ },
+ "editor.formatOnSave": true
 }

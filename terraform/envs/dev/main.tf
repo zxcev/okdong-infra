@@ -53,7 +53,7 @@ module "sql" {
   env                   = var.env
   project_id            = var.gcp_project_id
   db_username           = google_runtimeconfig_variable.db_username.text
-  db_password           = data.google_secret_manager_secret_version.db_password.secret_data
+  db_password           = module.backend_secrets.secrets["DB_PASSWORD"]
   db_name               = google_runtimeconfig_variable.db_name.text
   region                = var.gcp_region
   shared_tags           = local.shared_tags

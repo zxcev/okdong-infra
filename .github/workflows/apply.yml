@@ -1,0 +1,113 @@
+name: PR Commenter
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [closed]
+    paths:
+      - "terraform/envs/**"
+      - "config.*.yml"
+
+env:
+  ENV: ${{ github.event.pull_request || 'dev' }}
+#   TF_DIR: ${{ inputs.env == 'prod' && 'terraform/envs/prod' || 'terraform/envs/dev' }}
+jobs:
+  add-comment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get PR details
+        id: pr_details
+        uses: actions/github-script@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const pr = await github.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number
+            });
+            return pr.data;
+
+      - name: Extract tag from PR
+        id: extract_tag
+        run: |
+          TAG=$(echo '${{ steps.pr_details.outputs.result }}' | jq -r '.head.ref')
+          if [[ "$TAG" == *"dev"* ]]; then
+            echo "ENV=dev" >> $GITHUB_ENV
+          elif [[ "$TAG" == *"prod"* ]]; then
+            echo "ENV=prod" >> $GITHUB_ENV
+          else
+            echo "No matching tag found"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          working-directory: terraform/envs/${{ steps.extract_tag.outputs.ENV }}
+
+      - name: Terraform Setup
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.9
+
+      - name: Terraform Format and Style
+        id: fmt
+        run: |
+          terraform fmt -check
+          echo "status=success" >> $GITHUB_OUTPUT
+
+      - name: Terraform Init
+        id: init
+        run: |
+          terraform init
+
+      - name: Terraform Plan
+        id: plan
+        run: |
+          PLAN=$(terraform plan -no-color)
+          echo "plan<<EOF" >> $GITHUB_OUTPUT
+          echo "$PLAN" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Terraform Validation
+        id: validate
+        run: terraform validate
+
+      - name: Terraform Apply
+        id: apply
+        run: |
+          cd terraform/envs/${{ env.ENV }}
+          terraform apply -auto-approve
+        continue-on-error: true
+
+      - name: Set status based on Terraform Apply result
+        id: set_status
+        run: |
+          if [[ "${{ steps.apply.outcome }}" == "failure" ]]; then
+            echo "status=failure" >> $GITHUB_OUTPUT
+          elif [[ "${{ steps.plan.outputs.plan }}" == *"No changes. Infrastructure is up-to-date."* ]]; then
+            echo "status=no_change" >> $GITHUB_OUTPUT
+          else
+            echo "status=success" >> $GITHUB_OUTPUT
+          echo "ENV=${{ env.ENV }}" >> $GITHUB_OUTPUT
+    outputs:
+      status: ${{ steps.set_status.outputs.status }}
+      env: ${{ steps.set_status.outputs.ENV }}
+
+  send:
+    needs: add-comment
+    if: always()
+    uses: zdpk/workflows/.github/workflows/send-notification.yml@main
+    secrets:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_TERRAFORM_WEBHOOK_URL }}
+    with:
+      title: "Approve PR to proceed deploy(PR 1)"
+      description: "Test message from reusable workflow"
+      status: ${{ needs.add-comment.outputs.status }}
+      actor: ${{ github.actor }}
+      fields: |
+        Status:: ${{ needs.add-comment.outputs.status }}
+        Environment:: ${{ needs.add-comment.outputs.env }}
+        Repository:: [${{ github.repository }}](${{ github.repositoryUrl }})

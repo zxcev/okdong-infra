@@ -22,8 +22,8 @@ module "backend_secrets" {
   # config_keys             = ["repository", local.backend_name]
   project_id       = var.gcp_project_id
   env              = var.env
-  secret_file_path = "${path.module}/../../../secret_keys.yml"
-  yaml_key         = ".repository.backend"
+  secret_file_path = "${path.module}/../../../config.dev.yml"
+  yaml_key         = ".region.asne3.repository.backend.secret-keys"
 }
 
 output "backend_secrets" {

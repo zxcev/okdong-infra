@@ -1,0 +1,64 @@
+$schema: "http://json-schema.org/draft-07/schema#"
+type: object
+properties:
+  region:
+    type: object
+    properties:
+      asne1:
+        $ref: "#/definitions/repository_structure"
+      asne2:
+        $ref: "#/definitions/repository_structure"
+      asne3:
+        $ref: "#/definitions/repository_structure"
+    required:
+      - asne3
+required:
+  - region
+definitions:
+  repository_structure:
+    type: object
+    properties:
+      repository:
+        type: object
+        properties:
+          frontend:
+            allOf:
+              - $ref: "#/definitions/repository_common"
+              - type: object
+                properties:
+                  secret-keys:
+                    type: array
+                    items:
+                      type: string
+                    description: "List of secret keys for the backend repository"
+          backend:
+            allOf:
+              - $ref: "#/definitions/repository_common"
+              - type: object
+                properties:
+                  secret-keys:
+                    type: array
+                    items:
+                      type: string
+                    description: "List of secret keys for the backend repository"
+        required:
+          - frontend
+          - backend
+  repository_common:
+    type: object
+    properties:
+      name:
+        type: string
+        description: "Name of the repository"
+      tag:
+        type: string
+        description: "Tag for the repository"
+      secret-keys:
+        type: array
+        items:
+          type: string
+        description: "List of secret keys for the frontend repository"
+    required:
+      - name
+      - tag
+      - secret-keys
