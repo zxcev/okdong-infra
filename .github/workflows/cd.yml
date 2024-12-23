@@ -2,10 +2,7 @@ name: Terraform Plan and Comment
 
 on:
   pull_request:
-    types:
-      - opened
-      - reopened
-      - synchronize
+    types: [opened, reopened, synchronize]
     branches:
       - main
 
@@ -26,6 +23,9 @@ on:
       tag:
         description: "New tag value"
         required: true
+      pull_request_number:
+        description: "Pull Request number"
+        required: false
 
 env:
   ENV: ${{ inputs.env || github.event.client_payload.env }}
@@ -81,10 +81,10 @@ jobs:
   add-pr-comment:
     needs: tf-plan
     secrets:
-      GH_TOKEN: ${{ github.token}}
+      GH_TOKEN: ${{ github.token }}
     uses: okdong-org/reusable-workflows/.github/workflows/create-pr-comment.yml@main
     with:
-      pr_number: ${{ github.event.pull_request.number }}
+      pr_number: ${{ github.event.pull_request.number || inputs.pull_request_number }}
       body: |
         #### Terraform Format/Style     - ${{ needs.tf-plan.outputs.fmt_outcome }}
         #### Terraform Initializatiaon  - ${{ needs.tf-plan.outputs.init_outcome }}
