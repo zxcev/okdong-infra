@@ -53,6 +53,7 @@ jobs:
           access_token_lifetime: 900s
           workload_identity_provider: ${{ secrets.WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.SERVICE_ACCOUNT }}
+          create_credentials_file: true
 
       - name: Setup Environment Variables
         run: |
@@ -60,6 +61,7 @@ jobs:
 
       - name: Debug inputs
         run: |
+          pwd
           echo "env=${{ env.ENV }}"
           echo "region=${{ env.REGION }}"
           echo "repository=${{ env.REPOSITORY }}"
@@ -92,19 +94,20 @@ jobs:
           echo "pwd=$(pwd)"
           echo "PWD=$PWD"
           echo "Running terraform plan..."
-          PLAN=$(terraform plan -no-color)
-          echo "plan<<EOF" >> $GITHUB_OUTPUT
-          echo "$PLAN" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          terraform plan -no-color
+          # PLAN=$(terraform plan -no-color)
+          # echo "plan<<EOF" >> $GITHUB_OUTPUT
+          # echo "$PLAN" >> $GITHUB_OUTPUT
+          # echo "EOF" >> $GITHUB_OUTPUT
 
-          echo "PLAN=$PLAN"
+          # echo "PLAN=$PLAN"
 
       - name: Terraform Validation
         id: validate
         if: always()
         run: terraform validate
     outputs:
-      plan: ${{ steps.plan.outputs.plan }}
+      plan: ${{ steps.plan.outputs.stdout }}
       init_outcome: ${{ steps.init.outcome }}
       fmt_outcome: ${{ steps.fmt.outcome }}
       plan_outcome: ${{ steps.plan.outcome }}
