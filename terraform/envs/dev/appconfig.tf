@@ -12,11 +12,14 @@ resource "google_runtimeconfig_config" "app" {
   name     = "app"
 }
 
+###############################################
 resource "google_runtimeconfig_variable" "jwt_expiration_time" {
   provider = google-beta
   parent   = google_runtimeconfig_config.app.name
-  name     = "${var.env}-jwt-expiration-time"
-  text     = "1h"
+  # dev-jwt-expiration-time
+  # prod-jwt-expiration-time
+  name = "${var.env}-jwt-expiration-time"
+  text = "1h"
 }
 
 resource "google_runtimeconfig_variable" "jwt_refresh_expiration_time" {
@@ -43,6 +46,12 @@ resource "google_runtimeconfig_variable" "db_name" {
 resource "google_runtimeconfig_variable" "email" {
   provider = google-beta
   parent   = google_runtimeconfig_config.app.name
+  # KEY
   name     = "${var.env}-email"
+  # VALUE
   text     = "okdong9197@naver.com"
 }
+
+
+#####################################################
+# ENV 추가가 필요한 경우 이어서 작성

@@ -6,23 +6,24 @@ module "network" {
   shared_tags = {}
 }
 
+# BACKEND APP
 module "backend_cloud_run" {
   depends_on   = [module.sql]
   source       = "../../modules/cloud_run"
   project_id   = var.gcp_project_id
   shared_tags  = local.shared_tags
   service_name = local.backend_name
-  image_url    = local.backend_image_url
-  # image_url = "nginx:latest"
-  region         = var.gcp_region
-  container_port = local.backend_container_port
-  # container_port = 80
+  # 우리가 Artifact Registry(ECR, dockerhub 같은 GCP)에 올린 이미지 URL
+  image_url = local.backend_image_url
+  region    = var.gcp_region
+  # Backend App의 Container Port
+  container_port    = local.backend_container_port
   name_prefix       = local.name_prefix
   env               = var.env
+  # 여기다 우리가 만든 backend_envs를 넣어줌
   envs              = local.backend_envs
   health_check_path = "/api/healthz"
-  # health_check_path = "/"
-  vpc_connector_id = module.database_vpc_connector.id
+  vpc_connector_id  = module.database_vpc_connector.id
   roles = [
     module.sql.allow_cloud_sql_custom_role_name
   ]
