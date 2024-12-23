@@ -92,16 +92,11 @@ jobs:
         if: always()
         run: |
           cd terraform/envs/${{ env.ENV }}
-          echo "pwd=$(pwd)"
-          echo "PWD=$PWD"
-          echo "Running terraform plan..."
-          terraform plan -no-color
-          PLAN=$(terraform plan -no-color)
-          echo "plan<<EOF" >> $GITHUB_OUTPUT
-          echo "$PLAN" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-          echo "PLAN=$PLAN"
+          terraform plan -no-color | tee >(cat <<EOF >> $GITHUB_OUTPUT
+          plan<<EOF
+          $(cat)
+          EOF
+          EOF
 
       - name: Terraform Validation
         id: validate
