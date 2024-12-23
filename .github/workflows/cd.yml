@@ -2,9 +2,8 @@ name: Update Tag and Create PR
 
 on:
   pull_request:
-    types: [closed]
+    types: [opened, reopened, synchronize]
     branches:
-      - dev
       - main
 
   workflow_dispatch:
