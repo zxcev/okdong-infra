@@ -1,4 +1,4 @@
-name: Update Tag and Create PR
+name: Terraform Plan and Comment
 
 on:
   pull_request:
