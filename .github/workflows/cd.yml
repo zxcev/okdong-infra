@@ -88,6 +88,8 @@ jobs:
         id: plan
         if: always()
         run: |
+          echo "pwd=$(pwd)"
+          echo "Running terraform plan..."
           PLAN=$(terraform plan -no-color)
           echo "plan<<EOF" >> $GITHUB_OUTPUT
           echo "$PLAN" >> $GITHUB_OUTPUT
