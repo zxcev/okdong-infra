@@ -30,8 +30,9 @@ env:
   TAG: ${{ inputs.tag || github.event.client_payload.tag }}
   REGION: ${{ inputs.region || github.event.client_payload.region }}
   REPOSITORY: ${{ inputs.repository || github.event.client_payload.repository }}
+  TF_VERSION: 1.9
 jobs:
-  apply:
+  tf-plan:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -40,19 +41,19 @@ jobs:
       - name: Terraform Setup
         uses: hashicorp/setup-terraform@v2
         with:
-          terraform_version: 1.9
+          terraform_version: ${{ env.TF_VERSION}}
+
+      - name: Terraform Init
+        id: init
+        run: |
+          terraform init
+        continue-on-error: true
 
       - name: Terraform Format and Style
         id: fmt
         run: |
           terraform fmt -check
           echo "status=success" >> $GITHUB_OUTPUT
-        continue-on-error: true   
-
-      - name: Terraform Init
-        id: init
-        run: |
-          terraform init
         continue-on-error: true
 
       - name: Terraform Plan
@@ -68,221 +69,226 @@ jobs:
         id: validation
         run: terraform validate
         continue-on-error: true
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+      init_outcome: ${{ steps.init.outcome }}
+      fmt_outcome: ${{ steps.fmt.outcome }}
+      plan_outcome: ${{ steps.plan.outcome }}
+      validate_outcome: ${{ steps.validate.outcome }}
 
-      - name: Comment on PR
-        uses: actions/github-script@v6
-        env:
-          PLAN: ${{ steps.plan.outputs.plan }}
-          VALIDATION: ${{ steps.validation.outputs.validation }}
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const plan = process.env.PLAN;
-            const validation = process.env.VALIDATION;
-            const message = `#### Terraform Plan\n\`\`\`\n${plan}\n\`\`\`\n\n#### Terraform Validation\n\`\`\`\n${validation}\n\`\`\``;
-            github.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: message
-            })
+  add-pr-comment:
+    needs: tf-plan
+    uses: okdong-org/reusable-workflows/.github/workflows/create-pr-comment.yml@main
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+      body: |
+        #### Terraform Format/Style     - ${{ needs.tf-plan.outputs.fmt_outcome }}
+        #### Terraform Initializatiaon  - ${{ needs.tf-plan.outputs.init_outcome }}
+        #### Terraform Plan             - ${{ needs.tf-plan.outputs.plan_outcome }}
+        #### Terraform Validation       - ${{ needs.tf-plan.outputs.validate_outcome }}
 
-      - name: Check diff
-        run: |
-          diff_files=$(git diff --name-only HEAD^ HEAD)
-          echo "Diff files: $diff_files"
-          
-          if [[ $diff_files == *".schema/config.yml"* ]]; then
-            echo "config.yml has been changed"
-            echo "Triggering update-tag workflow"
-            curl -X POST -H "Accept: application/vnd.github.v3+json" -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" https://api.github.com/repos/${{ github.repository }}/dispatches --data '{"event_type": "update-tag"}'
-          else
-            echo "config.yml has not been changed"
-          fi
-      - name: Debug inputs
-        run: |
-          echo "env=${{ env.ENV }}"
-          echo "region=${{ env.REGION }}"
-          echo "repository=${{ env.REPOSITORY }}"
-          echo "tag=${{ env.TAG }}"
+        <details>
+        <summary>Show Plan</summary>
+          ```terraform
+          ${{ needs.tf-plan.outputs.plan }}
+          ```
+        </details>
 
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      
-      
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Debug inputs
-        run: |
-          echo "env=${{ env.ENV }}"
-          echo "region=${{ env.REGION }}"
-          echo "repository=${{ env.REPOSITORY }}"
-          echo "tag=${{ env.TAG }}"
+  #   - name: Check diff
+  #     run: |
+  #       diff_files=$(git diff --name-only HEAD^ HEAD)
+  #       echo "Diff files: $diff_files"
 
-      - name: Checkout repository
-        uses: actions/checkout@v4
+  #       if [[ $diff_files == *".schema/config.yml"* ]]; then
+  #         echo "config.yml has been changed"
+  #         echo "Triggering update-tag workflow"
+  #         curl -X POST -H "Accept: application/vnd.github.v3+json" -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" https://api.github.com/repos/${{ github.repository }}/dispatches --data '{"event_type": "update-tag"}'
+  #       else
+  #         echo "config.yml has not been changed"
+  #       fi
+  #   - name: Debug inputs
+  #     run: |
+  #       echo "env=${{ env.ENV }}"
+  #       echo "region=${{ env.REGION }}"
+  #       echo "repository=${{ env.REPOSITORY }}"
+  #       echo "tag=${{ env.TAG }}"
 
-  update-tag:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Debug inputs
-        run: |
-          echo "env=${{ env.ENV }}"
-          echo "region=${{ env.REGION }}"
-          echo "repository=${{ env.REPOSITORY }}"
-          echo "tag=${{ env.TAG }}"
-      - name: Checkout repository
-        uses: actions/checkout@v4
+  #   - name: Checkout repository
+  #     uses: actions/checkout@v4
 
-      - name: Install yq
-        run: |
-          if ! command -v yq &> /dev/null; then
-            YQ="$(pwd)/yq"
-            wget https://github.com/mikefarah/yq/releases/download/v4.40.5/yq_linux_amd64 -O $YQ
-            chmod +x $YQ         
-            echo "installing yq..."
-          else
-            echo "yq is already installed. skip installation"
-          fi
+  # deploy:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Debug inputs
+  #       run: |
+  #         echo "env=${{ env.ENV }}"
+  #         echo "region=${{ env.REGION }}"
+  #         echo "repository=${{ env.REPOSITORY }}"
+  #         echo "tag=${{ env.TAG }}"
 
-      - name: Check and update current tag if is not duplicate
-        id: diff
-        run: |
-          PREV_TAG=$(yq '.region.${{ env.REGION }}.repository.${{ env.REPOSITORY }}.tag' "config.${{ env.ENV }}.yml")
+  #     - name: Checkout repository
+  #       uses: actions/checkout@v4
 
-          if [ "$PREV_TAG" == "${{ env.TAG }}" ]; then
-            echo "should_update_tag=true" >> $GITHUB_OUTPUT
-            echo "status=no_change" >> $GITHUB_OUTPUT
-            exit 0
-          fi
+  # update-tag:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Debug inputs
+  #       run: |
+  #         echo "env=${{ env.ENV }}"
+  #         echo "region=${{ env.REGION }}"
+  #         echo "repository=${{ env.REPOSITORY }}"
+  #         echo "tag=${{ env.TAG }}"
+  #     - name: Checkout repository
+  #       uses: actions/checkout@v4
 
-          echo "prev_tag=$PREV_TAG" >> $GITHUB_OUTPUT
-          echo "status=ok" >> $GITHUB_OUTPUT
+  #     - name: Install yq
+  #       run: |
+  #         if ! command -v yq &> /dev/null; then
+  #           YQ="$(pwd)/yq"
+  #           wget https://github.com/mikefarah/yq/releases/download/v4.40.5/yq_linux_amd64 -O $YQ
+  #           chmod +x $YQ
+  #           echo "installing yq..."
+  #         else
+  #           echo "yq is already installed. skip installation"
+  #         fi
 
-      - name: Make a new branch
-        id: branch
-        run: |
-          TEMP_BRANCH_NAME="update-image-tag-${{ env.TAG }}"
-          echo "temp_branch_name=$TEMP_BRANCH_NAME" >> $GITHUB_OUTPUT
-          git switch -c "$TEMP_BRANCH_NAME"
-          git config --global user.name ${{ github.actor }}
-          git config --global user.email ${{ github.actor }}@users.noreply.github.com
+  #     - name: Check and update current tag if is not duplicate
+  #       id: diff
+  #       run: |
+  #         PREV_TAG=$(yq '.region.${{ env.REGION }}.repository.${{ env.REPOSITORY }}.tag' "config.${{ env.ENV }}.yml")
 
-      - name: Update tag
-        # syntax issue -> \" interpolation is needed
-        run: |
-          yq -i '.region.${{ env.REGION }}.repository.${{ env.REPOSITORY }}.tag = "${{ env.TAG }}"' "config.${{ env.ENV }}.yml"
-          echo "Updated tag from ${{ steps.diff.outputs.prev_tag }} to ${{ env.TAG }}"
+  #         if [ "$PREV_TAG" == "${{ env.TAG }}" ]; then
+  #           echo "should_update_tag=true" >> $GITHUB_OUTPUT
+  #           echo "status=no_change" >> $GITHUB_OUTPUT
+  #           exit 0
+  #         fi
 
-      - name: Push to the temporary branch
-        run: |
-          git add .
-          git commit -m "[✅Automated Job] Update image tag to ${{ env.TAG }}"
-          git pull --rebase origin main
-          git push origin HEAD
+  #         echo "prev_tag=$PREV_TAG" >> $GITHUB_OUTPUT
+  #         echo "status=ok" >> $GITHUB_OUTPUT
 
-      - name: Create PR if not exists
-        id: create_pr
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          PR_BODY='## Automated PR to update image tag in ${{ env.ENV }} environment
-          - New tag: ${{ env.TAG }}
-          - Prev tag: ${{ steps.diff.outputs.prev_tag }}
-          - Environment: ${{ env.ENV }}
-          - Triggered by ${{ github.actor }}'
+  #     - name: Make a new branch
+  #       id: branch
+  #       run: |
+  #         TEMP_BRANCH_NAME="update-image-tag-${{ env.TAG }}"
+  #         echo "temp_branch_name=$TEMP_BRANCH_NAME" >> $GITHUB_OUTPUT
+  #         git switch -c "$TEMP_BRANCH_NAME"
+  #         git config --global user.name ${{ github.actor }}
+  #         git config --global user.email ${{ github.actor }}@users.noreply.github.com
 
-          gh pr create \
-            --base ${{ github.ref_name }} \
-            --head ${{ steps.branch.outputs.temp_branch_name }} \
-            --title "Automated PR to update image tag(${{ env.ENV }} - ${{ env.TAG }})" \
-            --label "auto-deployment" \
-            --body "$PR_BODY"
-        continue-on-error: true
+  #     - name: Update tag
+  #       # syntax issue -> \" interpolation is needed
+  #       run: |
+  #         yq -i '.region.${{ env.REGION }}.repository.${{ env.REPOSITORY }}.tag = "${{ env.TAG }}"' "config.${{ env.ENV }}.yml"
+  #         echo "Updated tag from ${{ steps.diff.outputs.prev_tag }} to ${{ env.TAG }}"
 
-      - name: Get Current Branch PR
-        id: get_pr
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [[ "${{ github.event }}" == "pull_request" ]]; then
-            BASE_REF=${{ github.base_ref }}
-          else
-            BASE_REF=${{ github.ref_name }}
-          fi
-          BRANCH_NAME=${{ steps.branch.outputs.temp_branch_name }}
-          echo "BASE_REF=$BASE_REF"
+  #     - name: Push to the temporary branch
+  #       run: |
+  #         git add .
+  #         git commit -m "[✅Automated Job] Update image tag to ${{ env.TAG }}"
+  #         git pull --rebase origin main
+  #         git push origin HEAD
 
-          PR_NUMBER=$(gh pr list --head "$BRANCH_NAME" --base $BASE_REF --json number --jq '.[0].number')
-          PR_URL=$(gh pr list --head "$BRANCH_NAME" --base $BASE_REF --json url --jq '.[0].url')
+  #     - name: Create PR if not exists
+  #       id: create_pr
+  #       env:
+  #         GH_TOKEN: ${{ github.token }}
+  #       run: |
+  #         PR_BODY='## Automated PR to update image tag in ${{ env.ENV }} environment
+  #         - New tag: ${{ env.TAG }}
+  #         - Prev tag: ${{ steps.diff.outputs.prev_tag }}
+  #         - Environment: ${{ env.ENV }}
+  #         - Triggered by ${{ github.actor }}'
 
-          echo "BRANCH_NAME=$BRANCH_NAME"
-          echo "github.ref_name=${{ github.ref_name }}"
-          echo "github.base_ref=${{ github.base_ref }}"
-          echo "PR_NUMBER=$PR_NUMBER"
-          echo "PR_URL=$PR_URL"
+  #         gh pr create \
+  #           --base ${{ github.ref_name }} \
+  #           --head ${{ steps.branch.outputs.temp_branch_name }} \
+  #           --title "Automated PR to update image tag(${{ env.ENV }} - ${{ env.TAG }})" \
+  #           --label "auto-deployment" \
+  #           --body "$PR_BODY"
+  #       continue-on-error: true
 
-          if [[ -z "$PR_NUMBER" ]]; then
-           echo "pr_exists=false" >> $GITHUB_OUTPUT
-            echo "No Pull Request found for branch $BRANCH_NAME"
-          else
-            echo "pr_exists=true" >> $GITHUB_OUTPUT
-            echo "pr_number=$PR_NUMBER" >> $GITHUB_OUTPUT
-            echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
-            echo "Pull Request number: $PR_NUMBER"
-            echo "Pull Request url: $PR_URL"
-          fi
+  #     - name: Get Current Branch PR
+  #       id: get_pr
+  #       env:
+  #         GH_TOKEN: ${{ github.token }}
+  #       run: |
+  #         if [[ "${{ github.event }}" == "pull_request" ]]; then
+  #           BASE_REF=${{ github.base_ref }}
+  #         else
+  #           BASE_REF=${{ github.ref_name }}
+  #         fi
+  #         BRANCH_NAME=${{ steps.branch.outputs.temp_branch_name }}
+  #         echo "BASE_REF=$BASE_REF"
 
-      - name: Delete branch on PR failure
-        if: steps.create_pr.outcome != 'success'
-        run: |
-          echo "Pull Request creation failed, deleting branch ${{ steps.branch.outputs.temp_branch_name }}"
-          git push origin --delete ${{ steps.branch.outputs.temp_branch_name }}
+  #         PR_NUMBER=$(gh pr list --head "$BRANCH_NAME" --base $BASE_REF --json number --jq '.[0].number')
+  #         PR_URL=$(gh pr list --head "$BRANCH_NAME" --base $BASE_REF --json url --jq '.[0].url')
 
-      - name: Send Discord notification
-        env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        if: always()
-        run: |
-          STATUS="Success"
-          COLOR=3066993
-          MESSAGE="Successfully created PR for updating image tag to ${{ env.TAG }}"
-          TITLE="Approve PR to proceed deploy(PR ${{ steps.get_pr.outputs.pr_number }})"
-          PREV_TAG="${{ steps.diff.outputs.prev_tag }}"
-          NEXT_TAG="${{ env.TAG }}"
-          LINK_TITLE="View PR"
-          LINK=${{ steps.get_pr.outputs.pr_url }}
+  #         echo "BRANCH_NAME=$BRANCH_NAME"
+  #         echo "github.ref_name=${{ github.ref_name }}"
+  #         echo "github.base_ref=${{ github.base_ref }}"
+  #         echo "PR_NUMBER=$PR_NUMBER"
+  #         echo "PR_URL=$PR_URL"
 
-          if [ "${{ steps.create_pr.outcome }}" != "success" ]; then
-            STATUS="Failure"
-            COLOR=15158332
-            MESSAGE="Failed to create PR for updating image tag to ${{ env.TAG }}"
-            TITLE="PR Creation Failed"
-            LINK_TITLE="View Log"
-            LINK="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          fi
-          BRANCH="${{ steps.branch.outputs.temp_branch_name }}"
-          SHA="${{ github.sha }}"
-          CREATED_AT=$(date "+%Y/%m/%d %H:%M")
-          ACTOR="${{ github.actor }}"
-          ACTOR_URL="https://github.com/${ACTOR}.png"
+  #         if [[ -z "$PR_NUMBER" ]]; then
+  #          echo "pr_exists=false" >> $GITHUB_OUTPUT
+  #           echo "No Pull Request found for branch $BRANCH_NAME"
+  #         else
+  #           echo "pr_exists=true" >> $GITHUB_OUTPUT
+  #           echo "pr_number=$PR_NUMBER" >> $GITHUB_OUTPUT
+  #           echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
+  #           echo "Pull Request number: $PR_NUMBER"
+  #           echo "Pull Request url: $PR_URL"
+  #         fi
 
-          JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg actor_url "$ACTOR_URL" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg title "$TITLE" --arg link "$LINK" --arg link_title "$LINK_TITLE" --arg prev_tag "$PREV_TAG" --arg next_tag "$NEXT_TAG" '{
-            "embeds": [
-              {
-                "color": ($color | tonumber),
-                "title": $title,
-                "fields": [
-                   {"name": "prev tag", "value": $prev_tag, "inline": true},
-                   {"name": "next tag", "value": $next_tag, "inline": true},
-                   {"name": "", "value": "[\($link_title)](\($link))", "inline": false}
-                 ],
-                "footer": {
-                  "text": "Created by \($actor) • \($created_at)",
-                  "icon_url": $actor_url
-                }
-              }
-            ]
-          }')
-          curl -X POST -H "Content-Type: application/json" -d "$JSON_PAYLOAD" "$DISCORD_WEBHOOK_URL"
+  #     - name: Delete branch on PR failure
+  #       if: steps.create_pr.outcome != 'success'
+  #       run: |
+  #         echo "Pull Request creation failed, deleting branch ${{ steps.branch.outputs.temp_branch_name }}"
+  #         git push origin --delete ${{ steps.branch.outputs.temp_branch_name }}
+
+  #     - name: Send Discord notification
+  #       env:
+  #         DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+  #       if: always()
+  #       run: |
+  #         STATUS="Success"
+  #         COLOR=3066993
+  #         MESSAGE="Successfully created PR for updating image tag to ${{ env.TAG }}"
+  #         TITLE="Approve PR to proceed deploy(PR ${{ steps.get_pr.outputs.pr_number }})"
+  #         PREV_TAG="${{ steps.diff.outputs.prev_tag }}"
+  #         NEXT_TAG="${{ env.TAG }}"
+  #         LINK_TITLE="View PR"
+  #         LINK=${{ steps.get_pr.outputs.pr_url }}
+
+  #         if [ "${{ steps.create_pr.outcome }}" != "success" ]; then
+  #           STATUS="Failure"
+  #           COLOR=15158332
+  #           MESSAGE="Failed to create PR for updating image tag to ${{ env.TAG }}"
+  #           TITLE="PR Creation Failed"
+  #           LINK_TITLE="View Log"
+  #           LINK="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+  #         fi
+  #         BRANCH="${{ steps.branch.outputs.temp_branch_name }}"
+  #         SHA="${{ github.sha }}"
+  #         CREATED_AT=$(date "+%Y/%m/%d %H:%M")
+  #         ACTOR="${{ github.actor }}"
+  #         ACTOR_URL="https://github.com/${ACTOR}.png"
+
+  #         JSON_PAYLOAD=$(jq -n --arg status "$STATUS" --arg branch "$BRANCH" --arg sha "$SHA" --arg actor "$ACTOR" --arg actor_url "$ACTOR_URL" --arg created_at "$CREATED_AT" --arg color "$COLOR" --arg title "$TITLE" --arg link "$LINK" --arg link_title "$LINK_TITLE" --arg prev_tag "$PREV_TAG" --arg next_tag "$NEXT_TAG" '{
+  #           "embeds": [
+  #             {
+  #               "color": ($color | tonumber),
+  #               "title": $title,
+  #               "fields": [
+  #                  {"name": "prev tag", "value": $prev_tag, "inline": true},
+  #                  {"name": "next tag", "value": $next_tag, "inline": true},
+  #                  {"name": "", "value": "[\($link_title)](\($link))", "inline": false}
+  #                ],
+  #               "footer": {
+  #                 "text": "Created by \($actor) • \($created_at)",
+  #                 "icon_url": $actor_url
+  #               }
+  #             }
+  #           ]
+  #         }')
+  #         curl -X POST -H "Content-Type: application/json" -d "$JSON_PAYLOAD" "$DISCORD_WEBHOOK_URL"

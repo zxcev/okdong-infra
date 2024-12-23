@@ -96,18 +96,18 @@ jobs:
       status: ${{ steps.set_status.outputs.status }}
       env: ${{ steps.set_status.outputs.ENV }}
 
-  send:
-    needs: add-comment
-    if: always()
-    uses: zdpk/workflows/.github/workflows/send-notification.yml@main
-    secrets:
-      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_TERRAFORM_WEBHOOK_URL }}
-    with:
-      title: "Approve PR to proceed deploy(PR 1)"
-      description: "Test message from reusable workflow"
-      status: ${{ needs.add-comment.outputs.status }}
-      actor: ${{ github.actor }}
-      fields: |
-        Status:: ${{ needs.add-comment.outputs.status }}
-        Environment:: ${{ needs.add-comment.outputs.env }}
-        Repository:: [${{ github.repository }}](${{ github.repositoryUrl }})
+  # send:
+  #   needs: add-comment
+  #   if: always()
+  #   uses: okdong-org/reusable-workflows/.github/workflows/send-notification.yml@main
+  #   secrets:
+  #     DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_TERRAFORM_WEBHOOK_URL }}
+  #   with:
+  #     title: "Approve PR to proceed deploy(PR 1)"
+  #     description: "Test message from reusable workflow"
+  #     status: ${{ needs.add-comment.outputs.status }}
+  #     actor: ${{ github.actor }}
+  #     fields: |
+  #       Status:: ${{ needs.add-comment.outputs.status }}
+  #       Environment:: ${{ needs.add-comment.outputs.env }}
+  #       Repository:: [${{ github.repository }}](${{ github.repositoryUrl }})
