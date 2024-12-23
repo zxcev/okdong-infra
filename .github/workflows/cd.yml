@@ -117,8 +117,6 @@ jobs:
   add-pr-comment:
     needs: tf-plan
     if: always()
-    secrets:
-      GH_PAT: ${{ secrets.PAT }}
     uses: okdong-org/reusable-workflows/.github/workflows/create-pr-comment.yml@main
     with:
       pr_number: ${{ github.event.pull_request.number || inputs.pull_request_number }}
