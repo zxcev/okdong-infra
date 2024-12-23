@@ -27,6 +27,9 @@ on:
         description: "Pull Request number"
         required: false
 
+permissions:
+  id-token: write
+
 env:
   ENV: ${{ inputs.env || github.event.client_payload.env }}
   TAG: ${{ inputs.tag || github.event.client_payload.tag }}
@@ -58,6 +61,7 @@ jobs:
       - name: Setup Environment Variables
         run: |
           echo "GOOGLE_OAUTH_ACCESS_TOKEN=${{ steps.gcp-auth.outputs.access_token }}" >> $GITHUB_ENV
+
       - name: Terraform Init
         id: init
         run: |
