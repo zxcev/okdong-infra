@@ -93,20 +93,14 @@ jobs:
         run: |
           echo "Running terraform plan..."
 
-          # Run terraform plan and save output to a file
-          terraform plan -no-color > plan_output.txt
+          # terraform plan 실행 및 출력을 변수에 저장
+          PLAN=$(terraform plan -no-color)
 
-          # If you want to output the plan to GitHub Actions output variable
-          PLAN=$(cat plan_output.txt)
+          # 콘솔에 출력
+          echo "$PLAN"
 
-          # Save the plan to GitHub output
-          echo "PLAN=$PLAN" >> $GITHUB_ENV  # Store plan in an environment variable if needed
-          echo "plan<<EOF" >> $GITHUB_OUTPUT
-          cat plan_output.txt >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-          # Debugging output to confirm the plan is captured
-          echo "PLAN: $PLAN"
+          # GitHub Actions output으로 저장
+          echo "plan=$PLAN" >> $GITHUB_OUTPUT
 
       - name: Terraform Validation
         id: validate
