@@ -92,23 +92,23 @@ jobs:
         if: always()
         run: |
           cd terraform/envs/${{ env.ENV }}
+          echo "pwd=$(pwd)"
+          echo "PWD=$PWD"
           echo "Running terraform plan..."
-
-          # terraform plan 실행 및 출력을 변수에 저장
+          terraform plan -no-color
           PLAN=$(terraform plan -no-color)
+          echo "plan<<EOF" >> $GITHUB_OUTPUT
+          echo "$PLAN" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
 
-          # 콘솔에 출력
-          echo "$PLAN"
-
-          # GitHub Actions output으로 저장
-          echo "plan=$PLAN" >> $GITHUB_OUTPUT
+          echo "PLAN=$PLAN"
 
       - name: Terraform Validation
         id: validate
         if: always()
         run: terraform validate
     outputs:
-      plan: ${{ steps.plan.outputs.plan }}
+      plan: ${{ steps.plan.outputs.stdout }}
       init_outcome: ${{ steps.init.outcome }}
       fmt_outcome: ${{ steps.fmt.outcome }}
       plan_outcome: ${{ steps.plan.outcome }}
