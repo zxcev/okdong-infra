@@ -89,11 +89,14 @@ jobs:
         if: always()
         run: |
           echo "pwd=$(pwd)"
+          echo "PWD=$PWD"
           echo "Running terraform plan..."
           PLAN=$(terraform plan -no-color)
           echo "plan<<EOF" >> $GITHUB_OUTPUT
           echo "$PLAN" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
+
+          echo "PLAN=$PLAN"
 
       - name: Terraform Validation
         id: validate
