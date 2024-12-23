@@ -30,6 +30,7 @@ on:
 permissions:
   id-token: write
   contents: read
+  pull-requests: write
 
 env:
   ENV: ${{ inputs.env || github.event.client_payload.env }}
@@ -117,7 +118,7 @@ jobs:
     needs: tf-plan
     if: always()
     secrets:
-      GH_TOKEN: ${{ github.token }}
+      GH_PAT: ${{ secrets.PAT }}
     uses: okdong-org/reusable-workflows/.github/workflows/create-pr-comment.yml@main
     with:
       pr_number: ${{ github.event.pull_request.number || inputs.pull_request_number }}
