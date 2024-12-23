@@ -77,7 +77,9 @@ jobs:
 
   add-pr-comment:
     needs: tf-plan
-    uses: okdong-org/reusable-workflows/.github/workflows/create-pr-comment.yml@main
+    secrets:
+      GH_TOKEN: ${{ github.token}}
+    uses: okdong-org/reusable-workflows/.github/workflows/create-pr-comment.yml
     with:
       pr_number: ${{ github.event.pull_request.number }}
       body: |
