@@ -9,6 +9,7 @@ terraform {
 }
 
 provider "google-beta" {
-  project = var.gcp_project_id
-  region  = var.gcp_region
+  access_token = env("GOOGLE_OAUTH_ACCESS_TOKEN")
+  project      = var.gcp_project_id
+  region       = var.gcp_region
 }
