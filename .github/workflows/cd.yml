@@ -29,6 +29,7 @@ on:
 
 permissions:
   id-token: write
+  contents: read
 
 env:
   ENV: ${{ inputs.env || github.event.client_payload.env }}
