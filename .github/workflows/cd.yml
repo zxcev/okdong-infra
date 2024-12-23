@@ -93,12 +93,20 @@ jobs:
         run: |
           echo "Running terraform plan..."
 
-          PLAN=$(terraform plan -no-color)
+          # Run terraform plan and save output to a file
+          terraform plan -no-color > plan_output.txt
+
+          # If you want to output the plan to GitHub Actions output variable
+          PLAN=$(cat plan_output.txt)
+
+          # Save the plan to GitHub output
+          echo "PLAN=$PLAN" >> $GITHUB_ENV  # Store plan in an environment variable if needed
           echo "plan<<EOF" >> $GITHUB_OUTPUT
-          echo "$PLAN" >> $GITHUB_OUTPUT
+          cat plan_output.txt >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
 
-          echo "PLAN=$PLAN"
+          # Debugging output to confirm the plan is captured
+          echo "PLAN: $PLAN"
 
       - name: Terraform Validation
         id: validate
