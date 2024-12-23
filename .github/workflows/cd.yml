@@ -108,7 +108,7 @@ jobs:
         if: always()
         run: terraform validate
     outputs:
-      plan: ${{ steps.plan.outputs.stdout }}
+      plan: ${{ steps.plan.outputs.plan }}
       init_outcome: ${{ steps.init.outcome }}
       fmt_outcome: ${{ steps.fmt.outcome }}
       plan_outcome: ${{ steps.plan.outcome }}
