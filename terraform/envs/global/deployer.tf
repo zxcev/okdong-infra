@@ -12,6 +12,70 @@ resource "google_project_iam_binding" "artifact_registry_admin" {
   members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
 }
 
+# SA에 Storage Object Admin 권한 부여
+resource "google_project_iam_binding" "storage_object_admin" {
+  project = var.gcp_project_id
+  role    = "roles/storage.objectAdmin"
+  members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
+}
+
+
+# SA에 Storage Admin 권한 부여
+resource "google_project_iam_binding" "storage_admin" {
+  project = var.gcp_project_id
+  role    = "roles/storage.admin"
+  members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
+}
+
+# SA에 App Engine Admin 권한 부여
+resource "google_project_iam_binding" "app_engine_admin" {
+  project = var.gcp_project_id
+  role    = "roles/appengine.appAdmin"
+  members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
+}
+
+# SA에 Secret Manager Admin 권한 부여
+resource "google_project_iam_binding" "secret_manager_admin" {
+  project = var.gcp_project_id
+  role    = "roles/secretmanager.admin"
+  members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
+}
+
+# SA에 Cloud SQL Admin 권한 부여
+resource "google_project_iam_binding" "cloud_sql_admin" {
+  project = var.gcp_project_id
+  role    = "roles/cloudsql.admin"
+  members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
+}
+
+# SA에 Cloud Run Admin 권한 부여
+resource "google_project_iam_binding" "cloud_run_admin" {
+  project = var.gcp_project_id
+  role    = "roles/run.admin"
+  members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
+}
+
+# SA에 Compute Load Balancer Admin 권한 부여
+resource "google_project_iam_binding" "clb_admin" {
+  project = var.gcp_project_id
+  role    = "roles/compute.loadBalancerAdmin"
+  members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
+}
+
+# SA에 Network Admin 권한 부여
+resource "google_project_iam_binding" "network_admin" {
+  project = var.gcp_project_id
+  role    = "roles/compute.networkAdmin"
+  members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
+}
+
+# SA에 VPC Access Admin 권한 부여
+resource "google_project_iam_binding" "vpc_access_admin" {
+  project = var.gcp_project_id
+  role    = "roles/vpcaccess.admin"
+  members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
+}
+
 # 외부 Identity Provider(Github, AWS 등)와 GCP SA 간의 인증을 관리하는 Logical Container
 # 외부 Identity Provider의 요청을 받아들여 해당 Identity가 연결된 SA의 권한을 사용할 수 있ㄱ ㅔ함
 # Pool은 여러 개의 외부 Identity Provider를 가질 수 있음
