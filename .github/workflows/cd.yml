@@ -41,6 +41,9 @@ env:
 jobs:
   tf-plan:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform/envs/${{ env.ENV }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -77,7 +80,6 @@ jobs:
       - name: Terraform Init
         id: init
         run: |
-          cd terraform/envs/${{ env.ENV }}
           terraform init
 
       - name: Terraform Format and Style
@@ -91,12 +93,10 @@ jobs:
         id: plan
         if: always()
         run: |
-          cd terraform/envs/${{ env.ENV }}
-          terraform plan -no-color | tee >(cat <<EOF >> $GITHUB_OUTPUT
-          plan<<EOF
-          $(cat)
-          EOF
-          EOF
+          terraform plan -no-color | tee plan.txt
+          echo "plan<<EOF" >> $GITHUB_OUTPUT
+          cat plan.txt >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Terraform Validation
         id: validate
