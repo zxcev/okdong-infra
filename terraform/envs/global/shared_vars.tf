@@ -21,3 +21,10 @@ variable "base_tags" {
 
   }
 }
+
+
+variable "backend_github_repository" {
+  description = "The GitHub repository name for the backend"
+  type        = string
+  default     = "okdong-org/infrastructure"
+}

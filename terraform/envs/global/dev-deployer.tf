@@ -19,6 +19,13 @@ resource "google_project_iam_binding" "storage_object_admin" {
   members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
 }
 
+# SA에 IAM Service Account Admin 권한 부여
+resource "google_project_iam_binding" "iam_service_account_admin" {
+  project = var.gcp_project_id
+  role    = "roles/iam.serviceAccountAdmin"
+  members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
+}
+
 
 # SA에 Storage Admin 권한 부여
 resource "google_project_iam_binding" "storage_admin" {
@@ -76,6 +83,12 @@ resource "google_project_iam_binding" "vpc_access_admin" {
   members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
 }
 
+# SA에 Runtime Config Admin 권한 부여
+resource "google_project_iam_binding" "editor" {
+  project = var.gcp_project_id
+  role    = "roles/editor"
+  members = ["serviceAccount:${google_service_account.github_actions_admin_sa.email}"]
+}
 # 외부 Identity Provider(Github, AWS 등)와 GCP SA 간의 인증을 관리하는 Logical Container
 # 외부 Identity Provider의 요청을 받아들여 해당 Identity가 연결된 SA의 권한을 사용할 수 있ㄱ ㅔ함
 # Pool은 여러 개의 외부 Identity Provider를 가질 수 있음
@@ -85,12 +98,6 @@ resource "google_iam_workload_identity_pool" "github_actions_admin_pool" {
   project                   = var.gcp_project_id
   workload_identity_pool_id = "github-actions-admin"
   display_name              = "Github Actions Admin"
-}
-
-variable "backend_github_repository" {
-  description = "The GitHub repository name for the backend"
-  type        = string
-  default     = "okdong-org/infrastructure"
 }
 
 # Workload Identity Pool에 Workload Identity Pool Provider를 추가
