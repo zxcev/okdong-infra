@@ -96,14 +96,14 @@ jobs:
           echo "plan_file_name=$plan_file_name" >> $GITHUB_OUTPUT
 
           terraform plan -no-color > "$plan_file_name"
-          PLAN_OUTPUT=$(cat plan.txt)
+          PLAN_OUTPUT=$(cat "$plan_file_name")
           if [[ "$PLAN_OUTPUT" == *"No changes."* ]]; then
             echo "plan<<EOF" >> $GITHUB_OUTPUT
             echo "No changes." >> $GITHUB_OUTPUT
             echo "EOF" >> $GITHUB_OUTPUT
           else
             echo "plan<<EOF" >> $GITHUB_OUTPUT
-            cat plan.txt >> $GITHUB_OUTPUT
+            cat "$plan_file_name" >> $GITHUB_OUTPUT
             echo "EOF" >> $GITHUB_OUTPUT
           fi
 
