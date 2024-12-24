@@ -123,6 +123,7 @@ jobs:
           token: ${{ github.token }}
           issue-number: ${{ env.PR_NUMBER }}
           comment-id: ${{ steps.find-comment.outputs.comment-id }}
+          edit-mode: replace
           body: |
             <!-- terraform-plan-comment -->
             #### Terraform Format/Style     - ${{ steps.fmt.outcome }}
