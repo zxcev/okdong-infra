@@ -111,7 +111,7 @@ jobs:
         id: comment-plan
         uses: peter-evans/create-or-update-comment@v4
         with:
-          token: ${{ github.github_token }}
+          token: ${{ github.token }}
           issue-number: ${{ env.PR_NUMBER }}
           body: |
             Terraform Plan:
