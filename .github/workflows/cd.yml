@@ -92,10 +92,13 @@ jobs:
         if: always()
         run: |
           terraform plan -no-color > plan.txt
-          echo "plan<<EOF" >> $GITHUB_OUTPUT
-          cat plan.txt >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
 
+          # Add code block start
+          echo "```terraform" >> $GITHUB_OUTPUT
+          cat plan.txt >> $GITHUB_OUTPUT
+
+          # Add code block end
+          echo "```" >> $GITHUB_OUTPUT
           cat plan.txt
 
       - name: Terraform Validation
