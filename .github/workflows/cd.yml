@@ -135,6 +135,7 @@ jobs:
           token: ${{ github.token }}
           issue-number: ${{ env.PR_NUMBER }}
           comment-id: ${{ steps.find-comment.outputs.comment-id }}
+          # if comment's content has no change, it doesn't replace the original comment
           edit-mode: replace
           body: |
             <!-- terraform-plan-comment -->

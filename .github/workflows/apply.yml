@@ -11,102 +11,64 @@ on:
 
 env:
   ENV: ${{ github.event.pull_request || 'dev' }}
-  # TF_DIR: ${{ inputs.env == 'prod' && 'terraform/envs/prod' || 'terraform/envs/dev' }}
+  TF_VERSION: 1.9
+  PR_NUMBER: ${{ github.event.pull_request.number }}
 jobs:
-  add-comment:
+  apply:
     runs-on: ubuntu-latest
     steps:
-      - name: Get PR details
-        id: pr_details
-        uses: actions/github-script@v4
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const pr = await github.pulls.get({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: context.payload.pull_request.number
-            });
-            return pr.data;
-
-      - name: Extract tag from PR
-        id: extract_tag
-        run: |
-          TAG=$(echo '${{ steps.pr_details.outputs.result }}' | jq -r '.head.ref')
-          if [[ "$TAG" == *"dev"* ]]; then
-            echo "ENV=dev" >> $GITHUB_ENV
-          elif [[ "$TAG" == *"prod"* ]]; then
-            echo "ENV=prod" >> $GITHUB_ENV
-          else
-            echo "No matching tag found"
-            exit 1
-          fi
-
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          working-directory: terraform/envs/${{ steps.extract_tag.outputs.ENV }}
+          working-directory: terraform/envs/${{ env.ENV }}
 
-      - name: Terraform Setup
+      - name: Log in to Google Cloud
+        id: gcp-auth
+        uses: google-github-actions/auth@v2
+        with:
+          token_format: access_token
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
+          access_token_lifetime: 900s
+          workload_identity_provider: ${{ secrets.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.SERVICE_ACCOUNT }}
+          create_credentials_file: true
+
+      - name: Setup Environment Variables
+        run: |
+          echo "GOOGLE_OAUTH_ACCESS_TOKEN=${{ steps.gcp-auth.outputs.access_token }}" >> $GITHUB_ENV
+
+      - name: Setup Terraform
         uses: hashicorp/setup-terraform@v2
         with:
-          terraform_version: 1.9
+          terraform_version: ${{ env.TF_VERSION }}
 
-      - name: Terraform Format and Style
-        id: fmt
-        run: |
-          terraform fmt -check
-          echo "status=success" >> $GITHUB_OUTPUT
-
-      - name: Terraform Init
-        id: init
-        run: |
-          terraform init
-
-      - name: Terraform Plan
-        id: plan
-        run: |
-          echo 'plan<<EOF' >> $GITHUB_OUTPUT
-          terraform plan -no-color -out=tfplan >> $GITHUB_OUTPUT
-          echo 'EOF' >> $GITHUB_OUTPUT
-
-      - name: Terraform Validation
-        id: validate
-        run: terraform validate
+      - name: Download Plan from Artifact
+        # official action offers a way to download artifacts from only a 'same' workflow
+        # dawidd6/download-artifact@v2 is a community action that allows downloading artifacts from any workflow
+        uses: dawidd6/download-artifact@v2
+        with:
+          github_token: ${{ github.token }}
+          workflow: cd.yml
+          pr:
+          name: "tf-plan-${{ env.PR_NUMBER }}.txt"
+          path: tfplan
 
       - name: Terraform Apply
         id: apply
         run: |
-          cd terraform/envs/${{ env.ENV }}
-          terraform apply -auto-approve
-        continue-on-error: true
+          echo 'apply<<EOF' >> $GITHUB_OUTPUT
+          terraform apply -input=false -no-color tfplan >> $GITHUB_OUTPUT
+          echo 'EOF' >> $GITHUB_OUTPUT
 
-      - name: Set status based on Terraform Apply result
-        id: set_status
-        run: |
-          if [[ "${{ steps.apply.outcome }}" == "failure" ]]; then
-            echo "status=failure" >> $GITHUB_OUTPUT
-          elif [[ "${{ steps.plan.outputs.plan }}" == *"No changes. Infrastructure is up-to-date."* ]]; then
-            echo "status=no_change" >> $GITHUB_OUTPUT
-          else
-            echo "status=success" >> $GITHUB_OUTPUT
-          echo "ENV=${{ env.ENV }}" >> $GITHUB_OUTPUT
-    outputs:
-      status: ${{ steps.set_status.outputs.status }}
-      env: ${{ steps.set_status.outputs.ENV }}
+      - name: Comment Apply
+        id: comment-apply
+        uses: peter-evans/create-or-update-comment@v2
+        with:
+          token: ${{ github.token }}
+          issue-number: ${{ env.PR_NUMBER }}
+          body: |
+            Terraform Apply:
 
-  # send:
-  #   needs: add-comment
-  #   if: always()
-  #   uses: okdong-org/reusable-workflows/.github/workflows/send-notification.yml@main
-  #   secrets:
-  #     DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_TERRAFORM_WEBHOOK_URL }}
-  #   with:
-  #     title: "Approve PR to proceed deploy(PR 1)"
-  #     description: "Test message from reusable workflow"
-  #     status: ${{ needs.add-comment.outputs.status }}
-  #     actor: ${{ github.actor }}
-  #     fields: |
-  #       Status:: ${{ needs.add-comment.outputs.status }}
-  #       Environment:: ${{ needs.add-comment.outputs.env }}
-  #       Repository:: [${{ github.repository }}](${{ github.repositoryUrl }})
+            ```
+            ${{ steps.apply.outputs.apply }}
+            ```
