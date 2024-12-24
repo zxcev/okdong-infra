@@ -92,7 +92,6 @@ jobs:
         id: plan
         if: always()
         run: |
-          cd terraform/envs/${{ env.ENV }}
           terraform plan -no-color > plan.txt
           PLAN_OUTPUT=$(cat plan.txt)
           if [[ "$PLAN_OUTPUT" == *"No changes."* ]]; then
