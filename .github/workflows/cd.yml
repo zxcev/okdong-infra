@@ -108,19 +108,30 @@ jobs:
         if: always()
         run: terraform validate
 
-      - name: Comment Plan
-        id: comment-plan
+      - name: Find Existing Plan Comment
+        id: find-comment
+        uses: peter-evans/find-comment@v2
+        with:
+          issue-number: ${{ env.PR_NUMBER }}
+          author: ${{ github.actor }} # 댓글 작성자를 워크플로우 실행자로 설정
+          body-includes: "Terraform Plan Output" # 댓글 내용에 'Terraform Plan:' 문자열 포함 확인
+
+      - name: Create or Update Plan Comment
+        id: upsert-comment
         uses: peter-evans/create-or-update-comment@v4
         with:
           token: ${{ github.token }}
           issue-number: ${{ env.PR_NUMBER }}
+          comment-id: ${{ steps.find-comment.outputs.comment-id }}
           body: |
             #### Terraform Format/Style     - ${{ steps.fmt.outcome }}
             #### Terraform Initializatiaon  - ${{ steps.init.outcome }}
             #### Terraform Plan             - ${{ steps.plan.outcome }}
             #### Terraform Validation       - ${{ steps.validate.outcome }}
 
-            #### Plan
+            ---
+
+            #### Terraform Plan Output
             ```terraform
             ${{ steps.plan.outputs.plan }}
             ```
