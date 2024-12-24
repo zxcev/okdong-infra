@@ -3,7 +3,7 @@ region:
     repository:
       frontend:
         name: frontend
-        tag: .
+        tag: xx
         secret-keys:
           - .
       backend:
