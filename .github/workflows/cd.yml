@@ -2,7 +2,7 @@ name: Terraform Plan and Comment
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize]
+    types: [opened, synchronize]
     branches:
       - main
 
@@ -92,7 +92,10 @@ jobs:
         id: plan
         if: always()
         run: |
-          terraform plan -no-color > plan.txt
+          plan_file_name="tf-plan-${{ env.PR_NUMBER }}.txt"
+          echo "plan_file_name=$plan_file_name" >> $GITHUB_OUTPUT
+
+          terraform plan -no-color > "$plan_file_name"
           PLAN_OUTPUT=$(cat plan.txt)
           if [[ "$PLAN_OUTPUT" == *"No changes."* ]]; then
             echo "plan<<EOF" >> $GITHUB_OUTPUT
@@ -103,13 +106,22 @@ jobs:
             cat plan.txt >> $GITHUB_OUTPUT
             echo "EOF" >> $GITHUB_OUTPUT
           fi
+
       - name: Terraform Validation
         id: validate
         if: always()
         run: terraform validate
 
+      - name: Save Plan Artifact
+        id: save-artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.plan.outputs.plan_file_name }}
+          path: tfplan
+
       - name: Find Existing Plan Comment
         id: find-comment
+        if: always()
         uses: peter-evans/find-comment@v2
         with:
           issue-number: ${{ env.PR_NUMBER }}
