@@ -1,13 +1,8 @@
 name: PR Commenter
 
 on:
-  pull_request:
-    branches:
-      - main
-    types: [closed]
-    paths:
-      - "terraform/envs/**"
-      - "config.*.yml"
+  pull_request_review:
+    types: [submitted]
 
 env:
   ENV: ${{ github.event.pull_request || 'dev' }}
@@ -16,6 +11,8 @@ env:
 jobs:
   apply:
     runs-on: ubuntu-latest
+    # only run this job in the main branch
+    if: github.base_ref == 'main'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
