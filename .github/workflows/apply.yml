@@ -11,7 +11,7 @@ on:
 
 env:
   ENV: ${{ github.event.pull_request || 'dev' }}
-#   TF_DIR: ${{ inputs.env == 'prod' && 'terraform/envs/prod' || 'terraform/envs/dev' }}
+  # TF_DIR: ${{ inputs.env == 'prod' && 'terraform/envs/prod' || 'terraform/envs/dev' }}
 jobs:
   add-comment:
     runs-on: ubuntu-latest
@@ -66,10 +66,16 @@ jobs:
       - name: Terraform Plan
         id: plan
         run: |
-          PLAN=$(terraform plan -no-color)
-          echo "plan<<EOF" >> $GITHUB_OUTPUT
-          echo "$PLAN" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          echo 'plan<<EOF' >> $GITHUB_OUTPUT
+          terraform plan -no-color -out=tfplan >> $GITHUB_OUTPUT
+          echo 'EOF' >> $GITHUB_OUTPUT
+
+      - name: Save Artifact
+        id: save-artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: ${{ inputs.pr_id }}-tf-plan
+          path: ${{ inputs.terraform_directory }}/tfplan
 
       - name: Terraform Validation
         id: validate
