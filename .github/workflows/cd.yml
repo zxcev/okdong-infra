@@ -120,12 +120,10 @@ jobs:
             #### Terraform Plan             - ${{ steps.plan.outcome }}
             #### Terraform Validation       - ${{ steps.validate.outcome }}
 
-            <details>
-            <summary>Show Plan</summary>
-              ```terraform
-              ${{ steps.plan.outputs.plan }}
-              ```
-            </details>
+            #### Plan
+            ```terraform
+            ${{ steps.plan.outputs.plan }}
+            ```
 
     # outputs:
     #   plan: ${{ steps.plan.outputs.plan }}
