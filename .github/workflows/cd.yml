@@ -92,16 +92,18 @@ jobs:
         id: plan
         if: always()
         run: |
+          cd terraform/envs/${{ env.ENV }}
           terraform plan -no-color > plan.txt
-
-          # Add code block start
-          echo "```terraform" >> $GITHUB_OUTPUT
-          cat plan.txt >> $GITHUB_OUTPUT
-
-          # Add code block end
-          echo "```" >> $GITHUB_OUTPUT
-          cat plan.txt
-
+          PLAN_OUTPUT=$(cat plan.txt)
+          if [[ "$PLAN_OUTPUT" == *"No changes."* ]]; then
+            echo "plan<<EOF" >> $GITHUB_OUTPUT
+            echo "No changes." >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          else
+            echo "plan<<EOF" >> $GITHUB_OUTPUT
+            cat plan.txt >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          fi
       - name: Terraform Validation
         id: validate
         if: always()
