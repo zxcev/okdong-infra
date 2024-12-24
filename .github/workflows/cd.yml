@@ -38,6 +38,7 @@ env:
   REGION: ${{ inputs.region || github.event.client_payload.region }}
   REPOSITORY: ${{ inputs.repository || github.event.client_payload.repository }}
   TF_VERSION: 1.9
+  PR_NUMBER: ${{ inputs.pull_request_number || github.event.pull_request.number }}
 jobs:
   tf-plan:
     runs-on: ubuntu-latest
@@ -108,10 +109,10 @@ jobs:
 
       - name: Comment Plan
         id: comment-plan
-        uses: peter-evans/create-or-update-comment@v2
+        uses: peter-evans/create-or-update-comment@v4
         with:
           token: ${{ github.github_token }}
-          issue-number: ${{ github.event.pull_request.number || inputs.pull_request_number }}
+          issue-number: ${{ env.PR_NUMBER }}
           body: |
             Terraform Plan:
 
