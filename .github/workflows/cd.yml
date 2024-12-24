@@ -115,20 +115,24 @@ jobs:
           token: ${{ github.token }}
           issue-number: ${{ env.PR_NUMBER }}
           body: |
-            Terraform Plan:
+            #### Terraform Format/Style     - ${{ steps.fmt.outcome }}
+            #### Terraform Initializatiaon  - ${{ steps.init.outcome }}
+            #### Terraform Plan             - ${{ steps.plan.outcome }}
+            #### Terraform Validation       - ${{ steps.validate.outcome }}
 
-            ```
-            ${{ steps.plan.outputs.plan }}
-            ```
+            <details>
+            <summary>Show Plan</summary>
+              ```terraform
+              ${{ steps.plan.outputs.plan }}
+              ```
+            </details>
 
-            Plan saved to GH artifacts.
-
-    outputs:
-      plan: ${{ steps.plan.outputs.plan }}
-      init_outcome: ${{ steps.init.outcome }}
-      fmt_outcome: ${{ steps.fmt.outcome }}
-      plan_outcome: ${{ steps.plan.outcome }}
-      validate_outcome: ${{ steps.validate.outcome }}
+    # outputs:
+    #   plan: ${{ steps.plan.outputs.plan }}
+    #   init_outcome: ${{ steps.init.outcome }}
+    #   fmt_outcome: ${{ steps.fmt.outcome }}
+    #   plan_outcome: ${{ steps.plan.outcome }}
+    #   validate_outcome: ${{ steps.validate.outcome }}
 
   # add-pr-comment:
   #   needs: tf-plan
