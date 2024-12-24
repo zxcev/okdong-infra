@@ -47,9 +47,9 @@ resource "google_runtimeconfig_variable" "email" {
   provider = google-beta
   parent   = google_runtimeconfig_config.app.name
   # KEY
-  name     = "${var.env}-email"
+  name = "${var.env}-email"
   # VALUE
-  text     = "okdong9197@naver.com"
+  text = "okdong9197@naver.com"
 }
 
 

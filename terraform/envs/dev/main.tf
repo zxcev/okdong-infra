@@ -17,9 +17,9 @@ module "backend_cloud_run" {
   image_url = local.backend_image_url
   region    = var.gcp_region
   # Backend App의 Container Port
-  container_port    = local.backend_container_port
-  name_prefix       = local.name_prefix
-  env               = var.env
+  container_port = local.backend_container_port
+  name_prefix    = local.name_prefix
+  env            = var.env
   # 여기다 우리가 만든 backend_envs를 넣어줌
   envs              = local.backend_envs
   health_check_path = "/api/healthz"
