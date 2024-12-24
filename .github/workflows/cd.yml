@@ -114,7 +114,7 @@ jobs:
         with:
           issue-number: ${{ env.PR_NUMBER }}
           author: ${{ github.actor }} # 댓글 작성자를 워크플로우 실행자로 설정
-          body-includes: "Terraform Plan Output" # 댓글 내용에 'Terraform Plan:' 문자열 포함 확인
+          body-includes: <!-- terraform-plan-comment -->
 
       - name: Create or Update Plan Comment
         id: upsert-comment
@@ -124,6 +124,7 @@ jobs:
           issue-number: ${{ env.PR_NUMBER }}
           comment-id: ${{ steps.find-comment.outputs.comment-id }}
           body: |
+            <!-- terraform-plan-comment -->
             #### Terraform Format/Style     - ${{ steps.fmt.outcome }}
             #### Terraform Initializatiaon  - ${{ steps.init.outcome }}
             #### Terraform Plan             - ${{ steps.plan.outcome }}
