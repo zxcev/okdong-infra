@@ -47,7 +47,7 @@ env:
   REGION: ${{ inputs.region || github.event.client_payload.region }}
   REPOSITORY: ${{ inputs.repository || github.event.client_payload.repository }}
   TF_VERSION: 1.9
-  PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.pr_number }}
+  PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.pr_number || github.event.client_payload.pr_number }}
 jobs:
   tf-plan:
     runs-on: ubuntu-latest
