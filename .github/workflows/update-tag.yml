@@ -192,3 +192,22 @@ jobs:
             ]
           }')
           curl -X POST -H "Content-Type: application/json" -d "$JSON_PAYLOAD" "$DISCORD_WEBHOOK_URL"
+
+  trigger-plan-comment:
+    needs: update-tag
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Plan Comment
+        uses: peter-evans/repository-dispatch@v2
+        with:
+          token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          event-type: plan-comment
+          client-payload: |
+            {
+              "env": "${{ env.ENV }}",
+              "region": "${{ env.REGION }}",
+              "repository": "${{ env.REPOSITORY }}",
+              "tag": "${{ env.TAG }}",
+              "pr_number": "${{ steps.get_pr.outputs.pr_number }}"
+            }

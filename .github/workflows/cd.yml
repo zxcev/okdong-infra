@@ -2,15 +2,18 @@ name: Terraform Plan and Comment
 
 on:
   pull_request:
-  # types: [opened, synchronize]
-  # branches:
-  #   - main
-  workflow_run:
-    workflows: ["Update Tag and Create PR"]
-    types:
-      - completed
+    types: [opened, synchronize]
     branches:
       - main
+  repository_dispatch:
+    types: [plan-comment]
+
+  # workflow_run:
+  #   workflows: ["Update Tag and Create PR"]
+  #   types:
+  #     - completed
+  #   branches:
+  #     - main
 
   workflow_dispatch:
     inputs:
@@ -29,7 +32,7 @@ on:
       tag:
         description: "New tag value"
         required: true
-      pull_request_number:
+      pr_number:
         description: "Pull Request number"
         required: false
 
@@ -44,7 +47,7 @@ env:
   REGION: ${{ inputs.region || github.event.client_payload.region }}
   REPOSITORY: ${{ inputs.repository || github.event.client_payload.repository }}
   TF_VERSION: 1.9
-  PR_NUMBER: ${{ inputs.pull_request_number || github.event.pull_request.number }}
+  PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.pr_number }}
 jobs:
   tf-plan:
     runs-on: ubuntu-latest
