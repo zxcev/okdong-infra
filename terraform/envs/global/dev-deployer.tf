@@ -137,3 +137,12 @@ resource "google_service_account_iam_binding" "workload_identity_binding" {
     "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github_actions_admin_pool.name}/attribute.repository/${var.backend_github_repository}"
   ]
 }
+
+resource "google_storage_bucket" "tf_plans" {
+  project                     = var.gcp_project_id
+  name                        = "${local.name_prefix}-tf-plans"
+  location                    = var.gcp_region
+  storage_class               = "REGIONAL"
+  uniform_bucket_level_access = true
+  force_destroy               = true
+}

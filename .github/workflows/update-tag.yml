@@ -46,7 +46,7 @@ jobs:
           if ! command -v yq &> /dev/null; then
             YQ="$(pwd)/yq"
             wget https://github.com/mikefarah/yq/releases/download/v4.40.5/yq_linux_amd64 -O $YQ
-            chmod +x $YQ         
+            chmod +x $YQ
             echo "installing yq..."
           else
             echo "yq is already installed. skip installation"
@@ -103,7 +103,7 @@ jobs:
             --base ${{ github.ref_name }} \
             --head ${{ steps.branch.outputs.temp_branch_name }} \
             --title "Automated PR to update image tag(${{ env.ENV }} - ${{ env.TAG }})" \
-            --label "auto-deployment" \
+            --label "auto-deployment,${{ env.ENV }}" \
             --body "$PR_BODY"
         continue-on-error: true
 
