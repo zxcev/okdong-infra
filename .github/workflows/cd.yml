@@ -51,14 +51,11 @@ env:
 jobs:
   tf-plan:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: terraform/envs/${{ env.ENV }}
     steps:
       - name: Extract Environment from tag
         run: |
-          echo "PR Number: ${{ github.event.pull_request.number }}"
-          TAG=${{ github.event.pull_request.head.ref }}
+          echo "PR Number: ${{ env.PR_NUMBER }}"
+          TAG=${{ env.TAG }}
           ENV=$(echo $TAG | cut -d'-' -f 2)
           echo "TAG=$TAG"
           echo "ENV=$ENV"
@@ -99,17 +96,20 @@ jobs:
       - name: Terraform Init
         id: init
         run: |
+          cd terraform/envs/${{ env.ENV }}
           terraform init
 
       - name: Terraform Format and Style
         id: fmt
         run: |
+          cd terraform/envs/${{ env.ENV }}
           terraform fmt -recursive
 
       - name: Terraform Plan
         id: plan
         if: always()
         run: |
+          cd terraform/envs/${{ env.ENV }}
           plan_file_name="tf-plan-${{ env.PR_NUMBER }}.txt"
           echo "plan_file_name=$plan_file_name" >> $GITHUB_OUTPUT
 
@@ -128,7 +128,9 @@ jobs:
       - name: Terraform Validation
         id: validate
         if: always()
-        run: terraform validate
+        run: |
+          cd terraform/envs/${{ env.ENV }}
+          terraform validate
 
       - name: Save Plan Artifact
         id: save-artifact
