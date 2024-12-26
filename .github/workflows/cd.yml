@@ -86,6 +86,7 @@ jobs:
           echo "region=${{ env.REGION }}"
           echo "repository=${{ env.REPOSITORY }}"
           echo "tag=${{ env.TAG }}"
+          echo "pr_number=${{ env.PR_NUMBER }}"
           echo "GOOGLE_OAUTH_ACCESS_TOKEN=${{ steps.gcp-auth.outputs.access_token }}"
 
       - name: Terraform Setup
