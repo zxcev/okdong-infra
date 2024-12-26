@@ -5,6 +5,12 @@ on:
   # types: [opened, synchronize]
   # branches:
   #   - main
+  workflow_run:
+    workflows: ["Update Tag and Create PR"]
+    types:
+      - completed
+    branches:
+      - main
 
   workflow_dispatch:
     inputs:
