@@ -123,7 +123,7 @@ jobs:
             echo "EOF" >> $GITHUB_OUTPUT
           else
             echo "plan<<EOF" >> $GITHUB_OUTPUT
-            cat "$plan_file_path" >> $GITHUB_OUTPUT
+            cat "${{ github.workspace }}/_tmp_dir/$plan_file_name" >> $GITHUB_OUTPUT
             echo "EOF" >> $GITHUB_OUTPUT
           fi
 
