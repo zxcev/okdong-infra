@@ -112,8 +112,10 @@ jobs:
         run: |
           cd terraform/envs/${{ env.ENV }}
           plan_file_name="tf-plan-${{ env.PR_NUMBER }}.txt"
-          plan_file_path="tfplan/$plan_file_name"
+          mkdir tfplan-tmp-dir
+          plan_file_path="tfplan-tmp-dir/$plan_file_name"
           echo "plan_file_name=$plan_file_name" >> $GITHUB_OUTPUT
+          echo "plan_file_path=$plan_file_path" >> $GITHUB_OUTPUT
 
           terraform plan -no-color > "$plan_file_path"
           PLAN_OUTPUT=$(cat "$plan_file_path")
