@@ -112,17 +112,18 @@ jobs:
         run: |
           cd terraform/envs/${{ env.ENV }}
           plan_file_name="tf-plan-${{ env.PR_NUMBER }}.txt"
+          plan_file_path="tfplan/$plan_file_name"
           echo "plan_file_name=$plan_file_name" >> $GITHUB_OUTPUT
 
-          terraform plan -no-color > "$plan_file_name"
-          PLAN_OUTPUT=$(cat "$plan_file_name")
+          terraform plan -no-color > "$plan_file_path"
+          PLAN_OUTPUT=$(cat "$plan_file_path")
           if [[ "$PLAN_OUTPUT" == *"No changes."* ]]; then
             echo "plan<<EOF" >> $GITHUB_OUTPUT
             echo "No changes." >> $GITHUB_OUTPUT
             echo "EOF" >> $GITHUB_OUTPUT
           else
             echo "plan<<EOF" >> $GITHUB_OUTPUT
-            cat "$plan_file_name" >> $GITHUB_OUTPUT
+            cat "$plan_file_path" >> $GITHUB_OUTPUT
             echo "EOF" >> $GITHUB_OUTPUT
           fi
 
@@ -145,8 +146,10 @@ jobs:
         if: always()
         run: |
           plan_file_name="${{ steps.plan.outputs.plan_file_name }}"
+          plan_file_path="${{ steps.plan.outputs.plan_file_path }}"
+          gcs_url="gs://${{ vars.TF_PLAN_BUCKET }}/$plan_file_name"
           gcloud config set project ${{ secrets.GCP_PROJECT_ID }}
-          gcloud storage cp "$plan_file_name" "gs://${{ vars.TF_PLAN_BUCKET }}/$plan_file_name"
+          gcloud storage cp "$plan_file_path" "$gcs_url"
           # gsutil cp "$plan_file_name" gs://your-gcs-bucket-name/path/to/store/
 
       - name: Find Existing Plan Comment
