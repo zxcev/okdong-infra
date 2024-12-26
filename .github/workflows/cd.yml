@@ -48,7 +48,7 @@ env:
   REPOSITORY: ${{ inputs.repository || github.event.client_payload.repository }}
   TF_VERSION: 1.9
   PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.pr_number || github.event.client_payload.pr_number }}
-  TMP_DIR: "${{ github.workspace }}/tfplan-tmp-dir"
+  TMP_DIR: "tfplan-tmp-dir"
 jobs:
   tf-plan:
     runs-on: ubuntu-latest
@@ -115,8 +115,8 @@ jobs:
           plan_file_name="tf-plan-${{ env.PR_NUMBER }}.txt"
           echo "plan_file_name=$plan_file_name" >> $GITHUB_OUTPUT
 
-          terraform plan -no-color > "${{ env.TMP_DIR }}/$plan_file_name"
-          PLAN_OUTPUT=$(cat "${{ env.TMP_DIR }}/$plan_file_name")
+          terraform plan -no-color > "${{ github.workspace }}/${{ env.TMP_DIR }}/$plan_file_name"
+          PLAN_OUTPUT=$(cat "${{ github.workspace }}/${{ env.TMP_DIR }}/$plan_file_name")
           if [[ "$PLAN_OUTPUT" == *"No changes."* ]]; then
             echo "plan<<EOF" >> $GITHUB_OUTPUT
             echo "No changes." >> $GITHUB_OUTPUT
@@ -152,7 +152,7 @@ jobs:
           echo "plan_file_name=$plan_file_name"
 
           gcloud config set project ${{ secrets.GCP_PROJECT_ID }}
-          gcloud storage cp "${{ env.TMP_DIR }}/$plan_file_name" "$gcs_url"
+          gcloud storage cp "${{ github.workspace }}/${{ env.TMP_DIR }}/$plan_file_name" "$gcs_url"
 
       - name: Find Existing Plan Comment
         id: find-comment
