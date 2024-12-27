@@ -2,7 +2,7 @@ name: Terraform Plan and Comment
 
 on:
   pull_request:
-    types: [opened, synchronize]
+    types: [opened, synchronize, reopened]
     branches:
       - main
   repository_dispatch:
