@@ -8,7 +8,7 @@ region:
           - .
       backend:
         name: backend
-        tag: f73a20740134c1a9217024b993f9500c9ec40e2c
+        tag: a
         secret-keys:
           - db-password
           - discord-webhook-url

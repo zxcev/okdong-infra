@@ -2,6 +2,21 @@ data "local_file" "config" {
   filename = "${path.module}/../../../config.dev.yml"
 }
 
+
+# data "external" "file_hash" {
+#   program = ["sh", "-c", "echo -n '${data.local_file.config.content}' | sha256sum | awk '{print $1}'"]
+# }
+
+# resource "null_resource" "config_changed" {
+#   triggers = {
+#     file_hash = data.external.file_hash.result
+#   }
+
+#   provisioner "local-exec" {
+#     command = "echo 'File has changed!'"
+#   }
+# }
+
 locals {
 
   _artifact_registry_url = module.artifact_registry.artifact_registry_url
