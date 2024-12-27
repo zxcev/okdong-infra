@@ -146,7 +146,7 @@ jobs:
           plan_file_name="tf-plan-${{ env.PR_NUMBER }}.txt"
           echo "plan_file_name=$plan_file_name" >> $GITHUB_OUTPUT
 
-          terraform plan -no-color > "${{ github.workspace }}/_tmp_dir/$plan_file_name"
+          terraform plan -no-color -out="${{ github.workspace }}/_tmp_dir/$plan_file_name"
           PLAN_OUTPUT=$(cat "${{ github.workspace }}/_tmp_dir/$plan_file_name")
           if [[ "$PLAN_OUTPUT" == *"No changes."* ]]; then
             echo "plan<<EOF" >> $GITHUB_OUTPUT
