@@ -77,23 +77,22 @@ jobs:
 
       - name: Checkout PR branch
         uses: actions/checkout@v4
-        # with:
-      # ref: ""refs/heads/${{ steps.pr_details.outputs.result }}""
-      - name: Extract Environment from tag
-        id: extract_env
+
+      - name: Run `env-label` action
+        id: env-label
+        uses: ./.github/workflows/env-labels.yml
+        with:
+          token: ${{ github.token }}
+          pr_number: ${{ env.PR_NUMBER }}
+          repository: ${{ github.repository }}
+
+      - name: Print env from env-label action
         run: |
-          LABELS=$(echo '${{ toJson(github.event.pull_request.labels) }}' | jq -r '.[].name')
-          echo "Labels: $LABELS"
-          if echo "$LABELS" | grep -q 'dev'; then
-            ENV="dev"
-          elif echo "$LABELS" | grep -q 'prod'; then
-            ENV="prod"
-          else
-            echo "No matching environment label found."
-            exit 1
-          fi
-          echo "ENV=$ENV"
-          echo "ENV=$ENV" >> $GITHUB_ENV
+          echo "env from env-label action"
+          echo "================================"
+          echo "env: ${{ steps.env-label.outputs.env }}"
+          echo "================================"
+          echo "ENV=${{ steps.env-label.outputs.env }}" >> $GITHUB_ENV
 
       - name: Log in to Google Cloud
         id: gcp-auth
