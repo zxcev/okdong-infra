@@ -109,7 +109,7 @@ resource "google_iam_workload_identity_pool_provider" "github_actions_provider" 
   workload_identity_pool_provider_id = "github-actions-admin"
   display_name                       = "Github Actions Admin"
   attribute_condition                = <<EOF
-    attribute.repository == "${var.backend_github_repository}" 
+    attribute.repository == "${var.infrastructure_github_repository}" 
   EOF
 
   # 토큰 검증을 위한 프로토콜 설정(oidc or saml)
@@ -134,7 +134,7 @@ resource "google_service_account_iam_binding" "workload_identity_binding" {
   role               = "roles/iam.workloadIdentityUser"
   members = [
     # workload identity pool에서 인증된 주체임을 나타냄
-    "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github_actions_admin_pool.name}/attribute.repository/${var.backend_github_repository}"
+    "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github_actions_admin_pool.name}/attribute.repository/${var.infrastructure_github_repository}"
   ]
 }
 

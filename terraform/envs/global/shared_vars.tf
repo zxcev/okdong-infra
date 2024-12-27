@@ -23,8 +23,15 @@ variable "base_tags" {
 }
 
 
-variable "backend_github_repository" {
-  description = "The GitHub repository name for the backend"
+variable "infrastructure_github_repository" {
+  description = "The GitHub repository name for the infrastructure"
   type        = string
   default     = "okdong-org/infrastructure"
 }
+
+variable "backend_github_repository" {
+  description = "The GitHub repository name for the backend"
+  type        = string
+  default     = "okdong-org/backend"
+}
+
