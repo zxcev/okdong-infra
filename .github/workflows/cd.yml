@@ -72,12 +72,13 @@ jobs:
         id: extract_branch
         run: |
           echo "BRANCH_NAME=${{ steps.pr_details.outputs.head.ref }}" >> $GITHUB_ENV
+
           echo "BRANCH_NAME=${{ steps.pr_details.outputs.head.ref }}"
 
       - name: Checkout PR branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ env.BRANCH_NAME }}
+          ref: ${{ steps.pr_details.outputs.head.ref }}
       # - name: Extract Environment from tag
       #   run: |
       #     echo "PR Number: ${{ env.PR_NUMBER }}"
