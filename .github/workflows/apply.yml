@@ -68,8 +68,8 @@ jobs:
           echo "plan_file_name=$plan_file_name" >> $GITHUB_OUTPUT
           gcloud storage cp "gs://${{ vars.TF_PLAN_BUCKET }}/$plan_file_name" "$plan_file_path"
 
-          echo "plan_file_path=plan_file_path" >> $GITHUB_OUTPUT
-          echo "plan_file_path=plan_file_path"
+          echo "plan_file_path=$plan_file_path" >> $GITHUB_OUTPUT
+          echo "plan_file_path=$plan_file_path"
 
       - name: Terraform Apply
         id: apply
@@ -77,6 +77,20 @@ jobs:
           echo 'apply<<EOF' >> $GITHUB_OUTPUT
           terraform apply -input=false -no-color "${{ steps.download-plan.outputs.plan_file_path }}" >> $GITHUB_OUTPUT
           echo 'EOF' >> $GITHUB_OUTPUT
+
+      - name: Create Apply Comment
+        id: upsert-comment
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          token: ${{ github.token }}
+          issue-number: ${{ env.PR_NUMBER }}
+          # if comment's content has no change, it doesn't replace the original comment
+          # edit-mode: replace
+          body: |
+            #### Terraform Apply Output
+            ```terraform
+            ${{ steps.apply.outputs.apply }}
+            ```
 
   # notification:
   #   needs: apply
