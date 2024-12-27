@@ -77,8 +77,8 @@ jobs:
 
       - name: Checkout PR branch
         uses: actions/checkout@v4
-        with:
-          ref: "refs/heads/${{ steps.pr_details.outputs.result }}"
+        # with:
+      # ref: "refs/heads/${{ steps.pr_details.outputs.result }}"
       # - name: Extract Environment from tag
       #   run: |
       #     echo "PR Number: ${{ env.PR_NUMBER }}"
