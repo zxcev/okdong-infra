@@ -80,7 +80,7 @@ jobs:
 
       - name: Run `env-label` action
         id: env-label
-        uses: ./.github/workflows/actions/env-labels
+        uses: ./.github/workflows/actions/env-labels/action.yml
         with:
           token: ${{ github.token }}
           pr_number: ${{ env.PR_NUMBER }}
