@@ -44,7 +44,7 @@ permissions:
 env:
   ENV: ${{ inputs.env || github.event.client_payload.env }}
   TAG: ${{ inputs.tag || github.event.client_payload.tag }}
-  REGION: ${{ inputs.region || github.event.client_payload.region || secrets.GCP_REGION }}
+  REGION: ${{ inputs.region || github.event.client_payload.region || 'asia-northeast3' }}
   REPOSITORY: ${{ inputs.repository || github.event.client_payload.repository || github.repository }}
   TF_VERSION: 1.9
   PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number || github.event.client_payload.pr_number }}
@@ -79,14 +79,21 @@ jobs:
         uses: actions/checkout@v4
         # with:
       # ref: ""refs/heads/${{ steps.pr_details.outputs.result }}""
-      # - name: Extract Environment from tag
-      #   run: |
-      #     echo "PR Number: ${{ env.PR_NUMBER }}"
-      #     TAG=${{ env.TAG }}
-      #     ENV=${{ env.ENV }}
-      #     echo "TAG=$TAG"
-      #     echo "ENV=$ENV"
-      #     echo "ENV=$ENV" >> $GITHUB_ENV
+      - name: Extract Environment from tag
+        id: extract_env
+        run: |
+          LABELS=$(echo '${{ toJson(github.event.pull_request.labels) }}' | jq -r '.[].name')
+          echo "Labels: $LABELS"
+          if echo "$LABELS" | grep -q 'dev'; then
+            ENV="dev"
+          elif echo "$LABELS" | grep -q 'prod'; then
+            ENV="prod"
+          else
+            echo "No matching environment label found."
+            exit 1
+          fi
+          echo "ENV=$ENV"
+          echo "ENV=$ENV" >> $GITHUB_ENV
 
       - name: Log in to Google Cloud
         id: gcp-auth
