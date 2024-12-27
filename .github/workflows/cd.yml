@@ -60,7 +60,7 @@ jobs:
           github-token: ${{ github.token }}
           script: |
             const pr_number = ${{ env.PR_NUMBER }};
-            const { data: pr } = await github.pulls.get({
+            const { data: pr } = await github.rest.pulls.get({
               owner: context.repo.owner,
               repo: context.repo.repo,
               pull_number: pr_number
