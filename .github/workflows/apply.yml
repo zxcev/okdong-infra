@@ -80,38 +80,39 @@ jobs:
           terraform apply -input=false -no-color "${{ steps.download-plan.outputs.plan_file_path }}" >> $GITHUB_OUTPUT
           echo 'EOF' >> $GITHUB_OUTPUT
 
-      - name: Send Notification to Discord
-        uses: okdong-org/reusable-workflows/.github/workflows/send-notification.yml@main
-        with:
-          title: "[${{ env.ENV }}] Terraform Apply"
-          description:
-          status: "success"
-          fields: |
-            Terraform Apply:
-            
-            ```
-            ${{ steps.apply.outputs.apply }}
-            ```
-      # - name: Download Plan from Artifact
-      #   # official action offers a way to download artifacts from only a 'same' workflow
-      #   # dawidd6/download-artifact@v2 is a community action that allows downloading artifacts from any workflow
-      #   uses: dawidd6/download-artifact@v2
-      #   with:
-      #     github_token: ${{ github.token }}
-      #     workflow: cd.yml
-      #     pr:
-      #     name: "tf-plan-${{ env.PR_NUMBER }}.txt"
-      #     path: tfplan
+  # notification:
+  #   needs: apply
+  #   uses: okdong-org/reusable-workflows/.github/workflows/send-notification.yml@main
+  #   with:
+  #     title: "[${{ env.ENV }}] Terraform Apply"
+  #     description:
+  #     status: "success"
+  #     fields: |
+  #       Terraform Apply:
 
-      # - name: Comment Apply
-      #   id: comment-apply
-      #   uses: peter-evans/create-or-update-comment@v2
-      #   with:
-      #     token: ${{ github.token }}
-      #     issue-number: ${{ env.PR_NUMBER }}
-      #     body: |
-      #       Terraform Apply:
+  #       ```
+  #       ${{ steps.apply.outputs.apply }}
+  #       ```
+  # - name: Download Plan from Artifact
+#   # official action offers a way to download artifacts from only a 'same' workflow
+#   # dawidd6/download-artifact@v2 is a community action that allows downloading artifacts from any workflow
+#   uses: dawidd6/download-artifact@v2
+#   with:
+#     github_token: ${{ github.token }}
+#     workflow: cd.yml
+#     pr:
+#     name: "tf-plan-${{ env.PR_NUMBER }}.txt"
+#     path: tfplan
 
-      #       ```
-      #       ${{ steps.apply.outputs.apply }}
-      #       ```
+# - name: Comment Apply
+#   id: comment-apply
+#   uses: peter-evans/create-or-update-comment@v2
+#   with:
+#     token: ${{ github.token }}
+#     issue-number: ${{ env.PR_NUMBER }}
+#     body: |
+#       Terraform Apply:
+
+#       ```
+#       ${{ steps.apply.outputs.apply }}
+#       ```
