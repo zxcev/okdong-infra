@@ -26,26 +26,18 @@ jobs:
           echo "Merged By: ${{ github.event.pull_request.merged_by.login }}"
           echo "Target Branch : ${{ github.base_ref }}"
 
-      - name: Extract Environment from label
-        id: extract_env
-        run: |
-          LABELS=$(echo '${{ toJson(github.event.pull_request.labels) }}' | jq -r '.[].name')
-          echo "Labels: $LABELS"
-          if echo "$LABELS" | grep -q 'dev'; then
-            ENV="dev"
-          elif echo "$LABELS" | grep -q 'prod'; then
-            ENV="prod"
-          else
-            echo "No matching environment label found."
-            exit 1
-          fi
-          echo "ENV=$ENV"
-          echo "ENV=$ENV" >> $GITHUB_ENV
+      - name: Run `env-label` action
+        id: env-label
+        uses: xctions/env-label@main
+        with:
+          token: ${{ github.token }}
+          pr_number: ${{ env.PR_NUMBER }}
+          repository: ${{ github.repository }}
 
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          working-directory: terraform/envs/${{ env.ENV }}
+          working-directory: terraform/envs/${{ steps.env-label.outputs.env }}
 
       - name: Log in to Google Cloud
         id: gcp-auth
