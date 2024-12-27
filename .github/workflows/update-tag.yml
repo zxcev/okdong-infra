@@ -214,6 +214,5 @@ jobs:
               "region": "${{ env.REGION }}",
               "repository": "${{ env.REPOSITORY }}",
               "tag": "${{ env.TAG }}",
-              "pr_number": "${{ needs.update-tag.outputs.pr_number }}",
-              "branch": "${{ needs.update-tag.outputs.branch }}"
+              "pr_number": "${{ needs.update-tag.outputs.pr_number }}"
             }
