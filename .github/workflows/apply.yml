@@ -62,11 +62,13 @@ jobs:
       - name: Download Plan from GCS
         id: download-plan
         run: |
-          plan_file_path="tf-plan-${{ env.PR_NUMBER }}.txt"
-          gcloud storage cp "gs://${{ vars.TF_PLAN_BUCKET }}/$plan_file_name" "${{ github.workspace }}/$plan_file_name"
+          mkdir -p ${{ github.workspace }}/_tmp_dir
+          plan_file_name="tf-plan-${{ env.PR_NUMBER }}.txt"
+          plan_file_path="${{ github.workspace }}/_tmp_dir/$plan_file_name"
+          echo "plan_file_name=$plan_file_name" >> $GITHUB_OUTPUT
+          gcloud storage cp "gs://${{ vars.TF_PLAN_BUCKET }}/$plan_file_name" "$plan_file_path"
 
           echo "plan_file_path=plan_file_path" >> $GITHUB_OUTPUT
-
           echo "plan_file_path=plan_file_path"
 
       - name: Terraform Apply
