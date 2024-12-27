@@ -44,8 +44,8 @@ permissions:
 env:
   ENV: ${{ inputs.env || github.event.client_payload.env }}
   TAG: ${{ inputs.tag || github.event.client_payload.tag }}
-  REGION: ${{ inputs.region || github.event.client_payload.region }}
-  REPOSITORY: ${{ inputs.repository || github.event.client_payload.repository }}
+  REGION: ${{ inputs.region || github.event.client_payload.region || secrets.GCP_REGION }}
+  REPOSITORY: ${{ inputs.repository || github.event.client_payload.repository || github.repository }}
   TF_VERSION: 1.9
   PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number || github.event.client_payload.pr_number }}
   # BRANCH: ${{ github.event.client_payload.branch || github.ref_name }}
