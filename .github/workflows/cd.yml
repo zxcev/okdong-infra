@@ -66,19 +66,19 @@ jobs:
               pull_number: pr_number
             });
             console.log(pr);
-            return pr;
+            return { head_ref: pr.head.ref };
 
       - name: Extract branch name from PR
         id: extract_branch
         run: |
-          echo "BRANCH_NAME=${{ steps.pr_details.outputs.head.ref }}" >> $GITHUB_ENV
+          echo "BRANCH_NAME=${{ steps.pr_details.outputs.head_ref }}" >> $GITHUB_ENV
 
-          echo "BRANCH_NAME=${{ steps.pr_details.outputs.head.ref }}"
+          echo "BRANCH_NAME=${{ steps.pr_details.outputs.head_ref }}"
 
       - name: Checkout PR branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ steps.pr_details.outputs.head.ref }}
+          ref: ${{ steps.pr_details.outputs.head_ref }}
       # - name: Extract Environment from tag
       #   run: |
       #     echo "PR Number: ${{ env.PR_NUMBER }}"
