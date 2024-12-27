@@ -74,9 +74,9 @@ jobs:
       - name: Terraform Apply
         id: apply
         run: |
-          echo 'apply<<EOF' >> $GITHUB_OUTPUT
-          terraform apply -input=false -no-color "${{ steps.download-plan.outputs.plan_file_path }}" >> $GITHUB_OUTPUT
-          echo 'EOF' >> $GITHUB_OUTPUT
+          terraform apply -input=false -no-color "${{ steps.download-plan.outputs.plan_file_path }}" > terraform_output.log 2>&1
+          cat terraform_output.log
+          echo "apply=$(cat terraform_output.log)" >> $GITHUB_OUTPUT
 
       - name: Create Apply Comment
         id: upsert-comment
