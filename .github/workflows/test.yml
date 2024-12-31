@@ -1,12 +1,12 @@
-name: Test
+# name: Test
 
-on:
-  pull_request:
+# on:
+#   pull_request:
 
-jobs:
-  print:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Print PR Event
-        run: |
-          echo "PR Event!"
+# jobs:
+#   print:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Print PR Event
+#         run: |
+#           echo "PR Event!"

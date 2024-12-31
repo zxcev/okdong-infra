@@ -1,0 +1,43 @@
+telemetry: false
+# auto_merge: true
+no-backend: true
+log_level: DEBUG
+projects:
+  - name: dev # The name of the project
+    dir: terraform/envs/global # The directory containing the Terraform configuration
+    workspace: default # The Terraform workspace to use
+    terragrunt: false # Whether to use Terragrunt
+    workflow: dev # The workflow to use for this project
+  # include_patterns: []  # Glob patterns to include specific files or directories
+  # exclude_patterns: []  # Glob patterns to exclude specific files or directories
+  - name: dev
+    dir: terraform/envs/dev
+    workspace: default
+    terragrunt: false
+    workflow: dev
+
+workflows:
+  dev:
+    env_vars:
+      state:
+        - name: TF_LOG
+          value: DEBUG
+      commands:
+        - name: TF_LOG
+          value: DEBUG
+
+    plan:
+      steps:
+        - init
+        - plan
+        - run: infracost breakdown --path=. | tee -a $DIGGER_OUT
+        - run: git checkout $DEFAULT_BRANCH && infracost breakdown --path . --format=json --out-file=$RUNNER_TEMP/infracost-base-${PROJECT_NAME}.json && git fetch origin $PR_BRANCH && git checkout $PR_BRANCH
+        - run: infracost diff --path=. --compare-to=$RUNNER_TEMP/infracost-base-${PROJECT_NAME}.json | tee -a $DIGGER_OUT
+          # extra_args: ["-backend-config=backend.hcl"]
+
+    apply:
+      steps:
+        - run: "terraform fmt -check -diff -recursive"
+          shell: bash
+        - init
+        - apply
