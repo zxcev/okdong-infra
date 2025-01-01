@@ -76,6 +76,14 @@ module "clb" {
   cloud_run_network_endpoint_group_id = module.backend_cloud_run.cloud_run_network_endpoint_group_id
 }
 
+output "clb_addr" {
+  value = module.clb.addr
+}
+
+output "domain_name" {
+  value = local.domain_name
+}
+
 module "artifact_registry" {
   source = "../../modules/artifact_registry"
 

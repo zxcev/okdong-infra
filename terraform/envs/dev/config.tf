@@ -28,7 +28,7 @@ locals {
   backend_image_url      = "${local._artifact_registry_url}/${local.backend_name}:${local.backend_tag}"
   backend_port           = 80
   backend_container_port = 3000
-  domain_name            = data.terraform_remote_state.global.outputs.domain_name != null ? data.terraform_remote_state.global.outputs.domain_name : "${module.clb.addr}"
+  domain_name            = data.terraform_remote_state.global.outputs.domain_name != "" ? data.terraform_remote_state.global.outputs.domain_name : "${module.clb.addr}"
 
 }
 
