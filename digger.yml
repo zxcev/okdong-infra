@@ -3,7 +3,7 @@ telemetry: false
 no-backend: true
 log_level: DEBUG
 projects:
-  - name: dev # The name of the project
+  - name: global # The name of the project
     dir: terraform/envs/global # The directory containing the Terraform configuration
     workspace: default # The Terraform workspace to use
     terragrunt: false # Whether to use Terragrunt
