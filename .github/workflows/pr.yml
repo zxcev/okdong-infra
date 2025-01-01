@@ -1,0 +1,7 @@
+name: Automated PR Events Notifications
+
+on:
+  pull_request:
+    branches: main
+
+jobs:
