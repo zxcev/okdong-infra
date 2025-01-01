@@ -1,5 +1,5 @@
 data "local_file" "config" {
-  filename = "${path.module}/../../../config.dev.yml"
+  filename = "${path.module}/config/config.dev.yml"
 }
 
 
@@ -38,7 +38,7 @@ module "backend_secrets" {
   # config_keys             = ["repository", local.backend_name]
   project_id       = var.gcp_project_id
   env              = var.env
-  secret_file_path = "${path.module}/../../../config.dev.yml"
+  secret_file_path = "${path.module}/config/config.dev.yml"
   yaml_key         = ".region.asne3.repository.backend.secret-keys"
 }
 

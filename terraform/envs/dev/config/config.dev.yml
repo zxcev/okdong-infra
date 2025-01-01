@@ -1,0 +1,19 @@
+region:
+  asne3:
+    repository:
+      frontend:
+        name: frontend
+        tag: xx
+        secret-keys:
+          - .
+      backend:
+        name: backend
+        tag: a89a3d695cebee747cdbb11296c5b17a123f1713
+        secret-keys:
+          - db-password
+          - discord-webhook-url
+          - email-password
+          - jwt-secret
+          - jwt-refresh-secret
+          - youtube-api-key
+# 5cbd5a1c692afaafb4a1e2e2421c18b98957d455
