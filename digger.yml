@@ -15,6 +15,7 @@ projects:
     workspace: default
     terragrunt: false
     workflow: dev
+    include_patterns: [config.dev.yml]
 
 workflows:
   dev:
