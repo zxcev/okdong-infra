@@ -43,6 +43,11 @@ jobs:
       - name: "Use gcloud CLI"
         run: "gcloud info"
 
+      - name: Setup Infracost
+        uses: infracost/actions/setup@v2
+        with:
+          api-key: ${{ secrets.INFRACOST_API_KEY }}
+
       - name: digger run
         uses: diggerhq/digger@v0.2.0
         env:
