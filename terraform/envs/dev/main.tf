@@ -87,15 +87,15 @@ module "sql" {
 module "clb" {
   source = "../../modules/clb"
 
-  project_id  = var.gcp_project_id
-  env         = var.env
-  name_prefix = local.name_prefix
-  region      = var.gcp_region
-  shared_tags = local.shared_tags
-  use_domain  = false
-  # domain_name           = data.terraform_remote_state.global.outputs.domain_name
-  # fqdn                  = data.terraform_remote_state.global.outputs.fqdn
-  # dns_managed_zone_name = data.terraform_remote_state.global.outputs.dns_managed_zone_name
+  project_id            = var.gcp_project_id
+  env                   = var.env
+  name_prefix           = local.name_prefix
+  region                = var.gcp_region
+  shared_tags           = local.shared_tags
+  use_domain            = true
+  domain_name           = data.terraform_remote_state.global.outputs.domain_name
+  fqdn                  = data.terraform_remote_state.global.outputs.fqdn
+  dns_managed_zone_name = data.terraform_remote_state.global.outputs.dns_managed_zone_name
   # cloud_run_network_endpoint_group_id = module.backend_cloud_run.cloud_run_network_endpoint_group_id
   frontend_group_id = module.frontend_cloud_run.cloud_run_network_endpoint_group_id
   backend_group_id  = module.backend_cloud_run.cloud_run_network_endpoint_group_id
