@@ -29,6 +29,29 @@ module "backend_cloud_run" {
   ]
 }
 
+# FRONTEND APP
+module "frontend_cloud_run" {
+  depends_on   = [module.sql]
+  source       = "../../modules/cloud_run"
+  project_id   = var.gcp_project_id
+  shared_tags  = local.shared_tags
+  service_name = local.frontend_name
+  # 우리가 Artifact Registry(ECR, dockerhub 같은 GCP)에 올린 이미지 URL
+  image_url = local.frontend_image_url
+  region    = var.gcp_region
+  # Backend App의 Container Port
+  container_port = local.frontend_container_port
+  name_prefix    = local.name_prefix
+  env            = var.env
+  # 여기다 우리가 만든 backend_envs를 넣어줌
+  envs              = local.frontend_envs
+  health_check_path = "/api/healthz"
+  vpc_connector_id  = module.database_vpc_connector.id
+  roles = [
+    module.sql.allow_cloud_sql_custom_role_name
+  ]
+}
+
 module "database_vpc_connector" {
   source = "../../modules/vpc_connector"
 
@@ -73,7 +96,9 @@ module "clb" {
   # domain_name           = data.terraform_remote_state.global.outputs.domain_name
   # fqdn                  = data.terraform_remote_state.global.outputs.fqdn
   # dns_managed_zone_name = data.terraform_remote_state.global.outputs.dns_managed_zone_name
-  cloud_run_network_endpoint_group_id = module.backend_cloud_run.cloud_run_network_endpoint_group_id
+  # cloud_run_network_endpoint_group_id = module.backend_cloud_run.cloud_run_network_endpoint_group_id
+  frontend_group_id = module.frontend_cloud_run.cloud_run_network_endpoint_group_id
+  backend_group_id  = module.backend_cloud_run.cloud_run_network_endpoint_group_id
 }
 
 output "clb_addr" {

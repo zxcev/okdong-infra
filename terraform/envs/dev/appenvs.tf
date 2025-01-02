@@ -36,4 +36,10 @@ locals {
     AWS_BUCKET_ADDRESS = "https://okdong-bucket.s3.ap-northeast-2.amazonaws.com/"
 
   })
+
+  frontend_envs = merge(module.frontend_secrets.secrets, {
+    NODE_ENV = var.env
+  })
+
 }
+
