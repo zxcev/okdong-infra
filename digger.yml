@@ -16,6 +16,12 @@ projects:
     terragrunt: false
     workflow: dev
 
+  - name: prod
+    dir: terraform/envs/prod
+    workspace: default
+    terragrunt: false
+    workflow: prod
+
 workflows:
   dev:
     env_vars:
@@ -41,3 +47,28 @@ workflows:
           shell: bash
         - init
         - apply
+
+prod:
+  env_vars:
+    state:
+      - name: TF_LOG
+        value: DEBUG
+    commands:
+      - name: TF_LOG
+        value: DEBUG
+
+  plan:
+    steps:
+      - init
+      - plan
+      - run: infracost breakdown --path=. | tee -a $DIGGER_OUT
+      - run: git checkout $DEFAULT_BRANCH && infracost breakdown --path . --format=json --out-file=$RUNNER_TEMP/infracost-base-${PROJECT_NAME}.json && git fetch origin $PR_BRANCH && git checkout $PR_BRANCH
+      - run: infracost diff --path=. --compare-to=$RUNNER_TEMP/infracost-base-${PROJECT_NAME}.json | tee -a $DIGGER_OUT
+        # extra_args: ["-backend-config=backend.hcl"]
+
+  apply:
+    steps:
+      - run: "terraform fmt -check -diff -recursive"
+        shell: bash
+      - init
+      - apply
