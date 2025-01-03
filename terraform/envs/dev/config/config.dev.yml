@@ -3,7 +3,7 @@ region:
     repository:
       frontend:
         name: frontend
-        tag: cfef890a94e41ed5f5cc13a52f74aa794fb21943
+        tag: e6cabe9e4dc2ec4291bffe2f7aa1cec69b18adb3
         secret-keys:
           - next-public-google-analytic-key
       backend:
