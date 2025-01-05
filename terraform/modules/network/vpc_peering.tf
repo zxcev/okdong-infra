@@ -8,8 +8,7 @@
 #
 # Project에서 Service neworking 활성화 필요
 resource "google_compute_global_address" "private_ip_range" {
-  provider = google-beta
-  project  = var.project_id
+  project = var.project_id
 
   name          = "${var.name_prefix}-private-ip-range"
   purpose       = "VPC_PEERING"
@@ -20,7 +19,7 @@ resource "google_compute_global_address" "private_ip_range" {
 
 # 1 Network에 1개만 생성 가능
 resource "google_service_networking_connection" "private_vpc_connection" {
-  provider = google-beta
+  # provider = google-beta
 
   network = google_compute_network.it.id
   # 모든 managed network 상의 service가 vpc peering 가능하도록 설정

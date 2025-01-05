@@ -17,3 +17,12 @@ output "network_prefix_length" {
 output "network_cidr" {
   value = local.network_cidr
 }
+
+output "public_subnet_name" {
+  value = google_compute_subnetwork.public.name
+}
+
+output "public_subnet_self_link" {
+  value = google_compute_subnetwork.public.self_link
+
+}

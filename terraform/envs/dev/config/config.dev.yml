@@ -9,7 +9,6 @@ region:
       backend:
         name: backend
         tag: 4e2cb3140a7cf991b2df75d3925aa234cbd582df
-        # a89a3d695cebee747cdbb11296c5b17a123f1713
         secret-keys:
           - db-password
           - discord-webhook-url
@@ -17,4 +16,3 @@ region:
           - jwt-secret
           - jwt-refresh-secret
           - youtube-api-key
-# 5cbd5a1c692afaafb4a1e2e2421c18b98957d455

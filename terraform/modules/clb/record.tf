@@ -8,5 +8,5 @@ resource "google_dns_record_set" "a" {
   ttl          = 300
   managed_zone = var.dns_managed_zone_name
 
-  rrdatas = [google_compute_global_address.clb.address]
+  rrdatas = [var.clb_ip]
 }

@@ -21,7 +21,7 @@ locals {
     DB_HOST                     = module.sql.db_private_ip_address
     DB_PORT                     = "${module.sql.db_port}" # `${module.sql.db_port}`
     EMAIL                       = google_runtimeconfig_variable.email.text
-    BASE_URL                    = local.domain_name
+    BASE_URL                    = "${var.env}.${local.domain_name}"
     # JWT_SECRET                  = module.backend_secrets.secrets["JWT_SECRET"]
     # JWT_SECRET                  = data.google_secret_manager_secret_version.jwt_secret.secret_data
     # JWT_REFRESH_SECRET = data.google_secret_manager_secret_version.jwt_refresh_secret.secret_data

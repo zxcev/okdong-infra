@@ -44,3 +44,24 @@ resource "google_sql_user" "it" {
   instance = google_sql_database_instance.it.name
   password = var.db_password
 }
+
+resource "google_secret_manager_secret" "db_private_ip" {
+  project   = var.project_id
+  secret_id = "${var.env}-db-private-ip"
+  labels = {
+    env = var.env
+  }
+  replication {
+    user_managed {
+      replicas {
+        location = var.region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "db_private_ip" {
+  secret      = google_secret_manager_secret.db_private_ip.id
+  secret_data = google_sql_database_instance.it.private_ip_address
+}
+

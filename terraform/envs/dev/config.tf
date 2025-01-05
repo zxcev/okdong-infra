@@ -19,7 +19,7 @@ data "local_file" "config" {
 
 locals {
 
-  _artifact_registry_url = module.artifact_registry.artifact_registry_url
+  _artifact_registry_url = data.terraform_remote_state.global.outputs.artifact_registry_url
   config                 = yamldecode(data.local_file.config.content)
 
   frontend_name           = local.config.region.asne3.repository.frontend.name
@@ -34,7 +34,7 @@ locals {
   backend_port           = 80
   backend_container_port = 3000
 
-  domain_name = data.terraform_remote_state.global.outputs.domain_name != "" ? data.terraform_remote_state.global.outputs.domain_name : "${module.clb.addr}"
+  domain_name = data.terraform_remote_state.global.outputs.domain_name != "" ? "https://${data.terraform_remote_state.global.outputs.domain_name}" : google_compute_global_address.clb.address
 }
 
 module "backend_secrets" {

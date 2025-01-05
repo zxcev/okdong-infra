@@ -2,8 +2,7 @@ data "local_file" "config" {
   filename = "${path.module}/config/config.prod.yml"
 }
 locals {
-
-  _artifact_registry_url = module.artifact_registry.artifact_registry_url
+  _artifact_registry_url = data.terraform_remote_state.global.outputs.artifact_registry_url
   config                 = yamldecode(data.local_file.config.content)
 
   frontend_name           = local.config.region.asne3.repository.frontend.name

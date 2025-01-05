@@ -5,3 +5,22 @@ on:
     branches: main
 
 jobs:
+
+  notification:
+    runs-on: ubuntu-latest
+    # needs: apply
+    - name: Extract Labels
+      uses: ./.github/workflows/actions/env-labels@main
+
+    - name: Send Notification to Discord
+      uses: okdong-org/reusable-workflows/.github/workflows/send-notification.yml@main
+      with:
+        title: "[${{ env.ENV }}] Terraform Apply"
+        description:
+        status: "success"
+        fields: |
+          Terraform Apply:
+
+          ```
+          ${{ steps.apply.outputs.apply }}
+          ```

@@ -5,9 +5,9 @@ resource "google_compute_firewall" "db" {
 
   allow {
     protocol = "tcp"
-    ports    = ["3306"]
+    ports    = ["${local.db_port}"]
   }
 
-  source_ranges = ["0.0.0.0/0"]
-  #   target_service_accounts = []
+  source_ranges           = ["0.0.0.0/0"]
+  target_service_accounts = var.allowed_service_account_emails
 }

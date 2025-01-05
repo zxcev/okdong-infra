@@ -57,7 +57,7 @@ resource "google_cloud_run_v2_service" "it" {
 
 resource "google_compute_region_network_endpoint_group" "it" {
   project               = var.project_id
-  name                  = "${var.name_prefix}-neg"
+  name                  = "${var.name_prefix}-${var.service_name}-neg"
   region                = var.region
   network_endpoint_type = "SERVERLESS"
   cloud_run {

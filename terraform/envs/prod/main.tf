@@ -29,7 +29,7 @@ module "backend_cloud_run" {
   ]
 }
 
-# FRONTEND APP
+# # FRONTEND APP
 module "frontend_cloud_run" {
   source            = "../../modules/cloud_run"
   project_id        = var.gcp_project_id
@@ -47,18 +47,33 @@ module "frontend_cloud_run" {
     module.sql.allow_cloud_sql_custom_role_name
   ]
 }
+module "bastion_host" {
+  source = "../../modules/bastion_host"
+
+  network_name     = module.network.network_name
+  subnet_self_link = module.network.public_subnet_self_link
+  name_prefix      = local.name_prefix
+  env              = var.env
+  region           = var.gcp_region
+  project_id       = var.gcp_project_id
+  shared_tags      = local.shared_tags
+}
 
 module "database_vpc_connector" {
-  source = "../../modules/vpc_connector"
+  depends_on = [module.network]
+  source     = "../../modules/vpc_connector"
 
   env            = var.env
   name_prefix    = local.name_prefix
   project_id     = var.gcp_project_id
   connector_name = "private"
   # 반드시 network와 겹치지 않는 사설 대역망, /28 사용
-  network_cidr      = "192.168.0.0/28"
+  network_cidr      = "172.16.0.0/28"
   region            = var.gcp_region
   network_self_link = module.network.network_self_link
+  machine_type      = "f1-micro"
+  min_throughput    = 200
+  max_throughput    = 300
 }
 
 
@@ -66,19 +81,20 @@ module "sql" {
   source     = "../../modules/cloud_sql"
   depends_on = [module.network]
 
-  service_name          = local.service_names["okdong"]
-  name_prefix           = local.name_prefix
-  network_name          = module.network.network_name
-  network_self_link     = module.network.network_self_link
-  network_prefix_length = module.network.network_prefix_length
-  env                   = var.env
-  project_id            = var.gcp_project_id
-  db_username           = google_runtimeconfig_variable.db_username.text
-  db_password           = module.backend_secrets.secrets["DB_PASSWORD"]
-  db_name               = google_runtimeconfig_variable.db_name.text
-  region                = var.gcp_region
-  shared_tags           = local.shared_tags
-  db_tier               = "db-f1-micro"
+  service_name                   = local.service_names["okdong"]
+  name_prefix                    = local.name_prefix
+  network_name                   = module.network.network_name
+  network_self_link              = module.network.network_self_link
+  network_prefix_length          = module.network.network_prefix_length
+  env                            = var.env
+  project_id                     = var.gcp_project_id
+  db_username                    = google_runtimeconfig_variable.db_username.text
+  db_password                    = module.backend_secrets.secrets["DB_PASSWORD"]
+  db_name                        = google_runtimeconfig_variable.db_name.text
+  region                         = var.gcp_region
+  shared_tags                    = local.shared_tags
+  db_tier                        = "db-f1-micro"
+  allowed_service_account_emails = [module.bastion_host.service_account_email]
 }
 
 resource "google_compute_global_address" "clb" {
@@ -110,12 +126,9 @@ output "domain_name" {
   value = local.domain_name
 }
 
-module "artifact_registry" {
-  source = "../../modules/artifact_registry"
 
-  project_id  = var.gcp_project_id
-  repo_name   = "${var.env}-okdong"
-  name_prefix = local.name_prefix
-  region      = var.gcp_region
-  shared_tags = local.shared_tags
-}
+# resource "google_project_iam_member" "default_service_account_editor" {
+#   project = "333733360711"                                                           # 프로젝트 번호
+#   role    = "roles/editor"                                                           # Editor 역할 부여
+#   member  = "serviceAccount:${var.gcp_project_id}@cloudservices.gserviceaccount.com" # 기본 서비스 계정 이메일
+# }

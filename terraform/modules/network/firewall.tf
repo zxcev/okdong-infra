@@ -14,6 +14,19 @@ resource "google_compute_firewall" "allow_https" {
   direction     = "INGRESS"
 }
 
+resource "google_compute_firewall" "allow_icmp" {
+  project = var.project_id
+  name    = "${var.name_prefix}-allow-icmp"
+  network = google_compute_network.it.self_link
+
+  allow {
+    protocol = "icmp"
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+  direction     = "INGRESS"
+}
+
 resource "google_compute_firewall" "allow_http" {
   project = var.project_id
   name    = "${var.name_prefix}-allow-http"
