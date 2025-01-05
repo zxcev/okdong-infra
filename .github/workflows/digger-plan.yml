@@ -12,7 +12,7 @@ permissions:
   id-token: write
   contents: write
   pull-requests: write
-  statuses: write 
+  statuses: write
 
 jobs:
   plan:
@@ -21,6 +21,11 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v1
+        with:
+          terraform_version: 1.9
 
       - name: Log in to Google Cloud
         id: gcp-auth
