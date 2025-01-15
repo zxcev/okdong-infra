@@ -1,0 +1,1 @@
+../../shared/vars_remote_state.tf

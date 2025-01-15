@@ -92,3 +92,9 @@ variable "network_prefix_length" {
   type        = number
   nullable    = false
 }
+
+variable "allowed_service_account_emails" {
+  description = "Emails that are allowed service accounts"
+  type        = list(string)
+  default     = []
+}

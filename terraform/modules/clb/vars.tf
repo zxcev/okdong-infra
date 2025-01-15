@@ -64,9 +64,20 @@ variable "dns_managed_zone_name" {
   }
 }
 
-variable "cloud_run_network_endpoint_group_id" {
+variable "backend_group_id" {
   description = "The Cloud Run network endpoint group ID"
   type        = string
   nullable    = false
 }
 
+variable "frontend_group_id" {
+  description = "The Cloud Run network endpoint group ID"
+  type        = string
+  nullable    = false
+}
+
+variable "clb_ip" {
+  description = "The IP address of the CLB"
+  type        = string
+  nullable    = false
+}

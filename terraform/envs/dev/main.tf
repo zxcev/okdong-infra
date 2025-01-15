@@ -29,6 +29,37 @@ module "backend_cloud_run" {
   ]
 }
 
+# FRONTEND APP
+module "frontend_cloud_run" {
+  source            = "../../modules/cloud_run"
+  project_id        = var.gcp_project_id
+  shared_tags       = local.shared_tags
+  service_name      = local.frontend_name
+  image_url         = local.frontend_image_url
+  region            = var.gcp_region
+  container_port    = local.frontend_container_port
+  name_prefix       = local.name_prefix
+  env               = var.env
+  envs              = local.frontend_envs
+  health_check_path = "/"
+  vpc_connector_id  = module.database_vpc_connector.id
+  roles = [
+    module.sql.allow_cloud_sql_custom_role_name
+  ]
+}
+
+module "bastion_host" {
+  source = "../../modules/bastion_host"
+
+  network_name     = module.network.network_name
+  subnet_self_link = module.network.public_subnet_self_link
+  name_prefix      = local.name_prefix
+  env              = var.env
+  region           = var.gcp_region
+  project_id       = var.gcp_project_id
+  shared_tags      = local.shared_tags
+}
+
 module "database_vpc_connector" {
   source = "../../modules/vpc_connector"
 
@@ -40,48 +71,64 @@ module "database_vpc_connector" {
   network_cidr      = "172.16.0.0/28"
   region            = var.gcp_region
   network_self_link = module.network.network_self_link
+
 }
 
 module "sql" {
   source     = "../../modules/cloud_sql"
   depends_on = [module.network]
 
-  service_name          = local.service_names["okdong"]
-  name_prefix           = local.name_prefix
-  network_name          = module.network.network_name
-  network_self_link     = module.network.network_self_link
-  network_prefix_length = module.network.network_prefix_length
-  env                   = var.env
-  project_id            = var.gcp_project_id
-  db_username           = google_runtimeconfig_variable.db_username.text
-  db_password           = module.backend_secrets.secrets["DB_PASSWORD"]
-  db_name               = google_runtimeconfig_variable.db_name.text
-  region                = var.gcp_region
-  shared_tags           = local.shared_tags
-  db_tier               = "db-f1-micro"
+  service_name                   = local.service_names["okdong"]
+  name_prefix                    = local.name_prefix
+  network_name                   = module.network.network_name
+  network_self_link              = module.network.network_self_link
+  network_prefix_length          = module.network.network_prefix_length
+  env                            = var.env
+  project_id                     = var.gcp_project_id
+  db_username                    = google_runtimeconfig_variable.db_username.text
+  db_password                    = module.backend_secrets.secrets["DB_PASSWORD"]
+  db_name                        = google_runtimeconfig_variable.db_name.text
+  region                         = var.gcp_region
+  shared_tags                    = local.shared_tags
+  db_tier                        = "db-f1-micro"
+  allowed_service_account_emails = [module.bastion_host.service_account_email]
+}
+
+resource "google_compute_global_address" "clb" {
+  project = var.gcp_project_id
+  name    = "${local.name_prefix}-clb-ip"
 }
 
 module "clb" {
-  source = "../../modules/clb"
+  depends_on = [module.frontend_cloud_run, module.backend_cloud_run]
+  source     = "../../modules/clb"
 
-  project_id  = var.gcp_project_id
-  env         = var.env
-  name_prefix = local.name_prefix
-  region      = var.gcp_region
-  shared_tags = local.shared_tags
-  use_domain  = false
-  # domain_name           = data.terraform_remote_state.global.outputs.domain_name
-  # fqdn                  = data.terraform_remote_state.global.outputs.fqdn
-  # dns_managed_zone_name = data.terraform_remote_state.global.outputs.dns_managed_zone_name
-  cloud_run_network_endpoint_group_id = module.backend_cloud_run.cloud_run_network_endpoint_group_id
+  project_id            = var.gcp_project_id
+  env                   = var.env
+  name_prefix           = local.name_prefix
+  region                = var.gcp_region
+  shared_tags           = local.shared_tags
+  use_domain            = true
+  clb_ip                = google_compute_global_address.clb.address
+  domain_name           = data.terraform_remote_state.global.outputs.domain_name
+  fqdn                  = data.terraform_remote_state.global.outputs.fqdn
+  dns_managed_zone_name = data.terraform_remote_state.global.outputs.dns_managed_zone_name
+  # cloud_run_network_endpoint_group_id = module.backend_cloud_run.cloud_run_network_endpoint_group_id
+  frontend_group_id = module.frontend_cloud_run.cloud_run_network_endpoint_group_id
+  backend_group_id  = module.backend_cloud_run.cloud_run_network_endpoint_group_id
 }
 
-module "artifact_registry" {
-  source = "../../modules/artifact_registry"
 
-  project_id  = var.gcp_project_id
-  repo_name   = "okdong"
-  name_prefix = local.name_prefix
-  region      = var.gcp_region
-  shared_tags = local.shared_tags
+output "domain_name" {
+  value = local.domain_name
 }
+
+# module "artifact_registry" {
+#   source = "../../modules/artifact_registry"
+
+#   project_id  = var.gcp_project_id
+#   repo_name   = "okdong"
+#   name_prefix = local.name_prefix
+#   region      = var.gcp_region
+#   shared_tags = local.shared_tags
+# }

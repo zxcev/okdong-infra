@@ -35,3 +35,9 @@ variable "backend_github_repository" {
   default     = "okdong-org/backend"
 }
 
+variable "frontend_github_repository" {
+  description = "The GitHub repository name for the frontend"
+  type        = string
+  default     = "okdong-org/frontend"
+}
+

@@ -9,7 +9,7 @@
 resource "google_runtimeconfig_config" "app" {
   provider = google-beta
   project  = var.gcp_project_id
-  name     = "app"
+  name     = "${var.env}-app"
 }
 
 ###############################################

@@ -1,0 +1,105 @@
+module "network" {
+  source      = "../../modules/network"
+  project_id  = var.gcp_project_id
+  region      = var.gcp_region
+  name_prefix = local.name_prefix
+  shared_tags = {}
+}
+
+# BACKEND APP
+module "backend_cloud_run" {
+  depends_on   = [module.sql]
+  source       = "../../modules/cloud_run"
+  project_id   = var.gcp_project_id
+  shared_tags  = local.shared_tags
+  service_name = local.backend_name
+  # 우리가 Artifact Registry(ECR, dockerhub 같은 GCP)에 올린 이미지 URL
+  image_url = local.backend_image_url
+  region    = var.gcp_region
+  # Backend App의 Container Port
+  container_port = local.backend_container_port
+  name_prefix    = local.name_prefix
+  env            = var.env
+  # 여기다 우리가 만든 backend_envs를 넣어줌
+  envs              = local.backend_envs
+  health_check_path = "/api/healthz"
+  # vpc_connector_id  = module.database_vpc_connector.id
+  roles = [
+    module.sql.allow_cloud_sql_custom_role_name
+  ]
+}
+
+# FRONTEND APP
+module "frontend_cloud_run" {
+  source            = "../../modules/cloud_run"
+  project_id        = var.gcp_project_id
+  shared_tags       = local.shared_tags
+  service_name      = local.frontend_name
+  image_url         = local.frontend_image_url
+  region            = var.gcp_region
+  container_port    = local.frontend_container_port
+  name_prefix       = local.name_prefix
+  env               = var.env
+  envs              = local.frontend_envs
+  health_check_path = "/"
+  # vpc_connector_id  = module.database_vpc_connector.id
+  roles = [
+    module.sql.allow_cloud_sql_custom_role_name
+  ]
+}
+
+module "bastion_host" {
+  source = "../../modules/bastion_host"
+
+  network_name     = module.network.network_name
+  subnet_self_link = module.network.public_subnet_self_link
+  name_prefix      = local.name_prefix
+  env              = var.env
+  region           = var.gcp_region
+  project_id       = var.gcp_project_id
+  shared_tags      = local.shared_tags
+}
+
+module "sql" {
+  source     = "../../modules/cloud_sql"
+  depends_on = [module.network]
+
+  service_name                   = local.service_names["okdong"]
+  name_prefix                    = local.name_prefix
+  network_name                   = module.network.network_name
+  network_self_link              = module.network.network_self_link
+  network_prefix_length          = module.network.network_prefix_length
+  env                            = var.env
+  project_id                     = var.gcp_project_id
+  db_username                    = local.backend_envs["DB_USERNAME"]
+  db_password                    = module.backend_secrets.secrets["DB_PASSWORD"]
+  db_name                        = local.backend_envs["DB_NAME"]
+  region                         = var.gcp_region
+  shared_tags                    = local.shared_tags
+  db_tier                        = "db-f1-micro"
+  allowed_service_account_emails = [module.bastion_host.service_account_email]
+}
+
+resource "google_compute_global_address" "clb" {
+  project = var.gcp_project_id
+  name    = "${local.name_prefix}-clb-ip"
+}
+
+module "clb" {
+  depends_on = [module.frontend_cloud_run, module.backend_cloud_run]
+  source     = "../../modules/clb"
+
+  project_id            = var.gcp_project_id
+  env                   = var.env
+  name_prefix           = local.name_prefix
+  region                = var.gcp_region
+  shared_tags           = local.shared_tags
+  use_domain            = true
+  clb_ip                = google_compute_global_address.clb.address
+  domain_name           = data.terraform_remote_state.global.outputs.domain_name
+  fqdn                  = data.terraform_remote_state.global.outputs.fqdn
+  dns_managed_zone_name = data.terraform_remote_state.global.outputs.dns_managed_zone_name
+  # cloud_run_network_endpoint_group_id = module.backend_cloud_run.cloud_run_network_endpoint_group_id
+  frontend_group_id = module.frontend_cloud_run.cloud_run_network_endpoint_group_id
+  backend_group_id  = module.backend_cloud_run.cloud_run_network_endpoint_group_id
+}
