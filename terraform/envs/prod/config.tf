@@ -1,7 +1,24 @@
 data "local_file" "config" {
-  filename = "${path.module}/config/config.prod.yml"
+  filename = "${path.module}/config/config.${var.env}.yml"
 }
+
+
+# data "external" "file_hash" {
+#   program = ["sh", "-c", "echo -n '${data.local_file.config.content}' | sha256sum | awk '{print $1}'"]
+# }
+
+# resource "null_resource" "config_changed" {
+#   triggers = {
+#     file_hash = data.external.file_hash.result
+#   }
+
+#   provisioner "local-exec" {
+#     command = "echo 'File has changed!'"
+#   }
+# }
+
 locals {
+
   _artifact_registry_url = data.terraform_remote_state.global.outputs.artifact_registry_url
   config                 = yamldecode(data.local_file.config.content)
 
@@ -25,7 +42,7 @@ module "backend_secrets" {
 
   project_id       = var.gcp_project_id
   env              = var.env
-  secret_file_path = "${path.module}/config/config.prod.yml"
+  secret_file_path = "${path.module}/config/config.${var.env}.yml"
   yaml_key         = ".region.asne3.repository.backend.secret-keys"
 }
 
@@ -34,7 +51,7 @@ module "frontend_secrets" {
 
   project_id       = var.gcp_project_id
   env              = var.env
-  secret_file_path = "${path.module}/config/config.prod.yml"
+  secret_file_path = "${path.module}/config/config.${var.env}.yml"
   yaml_key         = ".region.asne3.repository.frontend.secret-keys"
 }
 
