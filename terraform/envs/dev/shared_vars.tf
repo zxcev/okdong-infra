@@ -1,7 +1,7 @@
 variable "env" {
   description = "The environment name"
   type        = string
-  default     = "dev"
+  default     = "prod"
 }
 
 variable "gcp_project_id" {

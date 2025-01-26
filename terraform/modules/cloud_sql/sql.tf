@@ -17,12 +17,12 @@ resource "google_sql_database_instance" "it" {
 
     ip_configuration {
       # disable public ip
-      ipv4_enabled    = false
+      ipv4_enabled    = true
       private_network = var.network_self_link
-      #   authorized_networks {
-      #     name  = "default"
-      #     value = "0.0.0.0/0"
-      #   }
+      authorized_networks {
+        name  = var.network_name
+        value = "0.0.0.0/0"
+      }
     }
     backup_configuration {
       enabled = true
@@ -33,16 +33,18 @@ resource "google_sql_database_instance" "it" {
 }
 
 resource "google_sql_database" "it" {
-  project  = var.project_id
-  name     = var.db_name
-  instance = google_sql_database_instance.it.name
+  depends_on = [google_sql_database_instance.it]
+  project    = var.project_id
+  name       = var.db_name
+  instance   = google_sql_database_instance.it.name
 }
 
 resource "google_sql_user" "it" {
-  project  = var.project_id
-  name     = var.db_username
-  instance = google_sql_database_instance.it.name
-  password = var.db_password
+  depends_on = [google_sql_database_instance.it]
+  project    = var.project_id
+  name       = var.db_username
+  instance   = google_sql_database_instance.it.name
+  password   = var.db_password
 }
 
 resource "google_secret_manager_secret" "db_private_ip" {

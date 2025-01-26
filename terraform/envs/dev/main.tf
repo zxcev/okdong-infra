@@ -23,7 +23,7 @@ module "backend_cloud_run" {
   # 여기다 우리가 만든 backend_envs를 넣어줌
   envs              = local.backend_envs
   health_check_path = "/api/healthz"
-  vpc_connector_id  = module.database_vpc_connector.id
+  # vpc_connector_id  = module.database_vpc_connector.id
   roles = [
     module.sql.allow_cloud_sql_custom_role_name
   ]
@@ -42,7 +42,7 @@ module "frontend_cloud_run" {
   env               = var.env
   envs              = local.frontend_envs
   health_check_path = "/"
-  vpc_connector_id  = module.database_vpc_connector.id
+  # vpc_connector_id  = module.database_vpc_connector.id
   roles = [
     module.sql.allow_cloud_sql_custom_role_name
   ]
@@ -60,20 +60,6 @@ module "bastion_host" {
   shared_tags      = local.shared_tags
 }
 
-module "database_vpc_connector" {
-  source = "../../modules/vpc_connector"
-
-  env            = var.env
-  name_prefix    = local.name_prefix
-  project_id     = var.gcp_project_id
-  connector_name = "private"
-  # 반드시 network와 겹치지 않는 사설 대역망, /28 사용
-  network_cidr      = "172.16.0.0/28"
-  region            = var.gcp_region
-  network_self_link = module.network.network_self_link
-
-}
-
 module "sql" {
   source     = "../../modules/cloud_sql"
   depends_on = [module.network]
@@ -85,9 +71,9 @@ module "sql" {
   network_prefix_length          = module.network.network_prefix_length
   env                            = var.env
   project_id                     = var.gcp_project_id
-  db_username                    = google_runtimeconfig_variable.db_username.text
+  db_username                    = local.backend_envs["DB_USERNAME"]
   db_password                    = module.backend_secrets.secrets["DB_PASSWORD"]
-  db_name                        = google_runtimeconfig_variable.db_name.text
+  db_name                        = local.backend_envs["DB_NAME"]
   region                         = var.gcp_region
   shared_tags                    = local.shared_tags
   db_tier                        = "db-f1-micro"
@@ -117,18 +103,3 @@ module "clb" {
   frontend_group_id = module.frontend_cloud_run.cloud_run_network_endpoint_group_id
   backend_group_id  = module.backend_cloud_run.cloud_run_network_endpoint_group_id
 }
-
-
-output "domain_name" {
-  value = local.domain_name
-}
-
-# module "artifact_registry" {
-#   source = "../../modules/artifact_registry"
-
-#   project_id  = var.gcp_project_id
-#   repo_name   = "okdong"
-#   name_prefix = local.name_prefix
-#   region      = var.gcp_region
-#   shared_tags = local.shared_tags
-# }

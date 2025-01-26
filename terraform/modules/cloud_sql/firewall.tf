@@ -8,6 +8,6 @@ resource "google_compute_firewall" "db" {
     ports    = ["${local.db_port}"]
   }
 
-  source_ranges           = ["0.0.0.0/0"]
-  target_service_accounts = var.allowed_service_account_emails
+  source_ranges = ["0.0.0.0/0"]
+  # target_service_accounts = var.allowed_service_account_emails
 }

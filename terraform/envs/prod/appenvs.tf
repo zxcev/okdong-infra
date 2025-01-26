@@ -38,7 +38,10 @@ locals {
   })
 
   frontend_envs = merge(module.frontend_secrets.secrets, {
-    NODE_ENV = var.env
+    APP_ENV                  = var.env
+    NEXT_PUBLIC_API_PROD_URL = "https://okdong.kr/api"
+    NEXT_PUBLIC_API_DEV_URL  = "https://dev.okdong.kr/api"
+    NEXT_PUBLIC_FRONT_URL    = "https://okdong.kr"
   })
 
 }

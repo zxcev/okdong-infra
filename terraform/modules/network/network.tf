@@ -1,6 +1,6 @@
 resource "google_compute_network" "it" {
   project                 = var.project_id
-  name                    = "${var.name_prefix}-network"
+  name                    = "${var.name_prefix}-vpc"
   auto_create_subnetworks = false
   routing_mode            = "REGIONAL"
   lifecycle {
