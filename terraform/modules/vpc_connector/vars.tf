@@ -57,14 +57,12 @@ variable "min_instances" {
   description = "The minimum number of instances"
   type        = number
   default     = 2
-  nullable    = true
 }
 
 variable "max_instances" {
   description = "The maximum number of instances"
   type        = number
   default     = 3
-  nullable    = true
 }
 
 variable "min_throughput" {

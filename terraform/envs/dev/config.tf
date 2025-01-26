@@ -1,7 +1,6 @@
 data "local_file" "config" {
-  filename = "${path.module}/config/config.dev.yml"
+  filename = "${path.module}/config/config.${var.env}.yml"
 }
-
 
 # data "external" "file_hash" {
 #   program = ["sh", "-c", "echo -n '${data.local_file.config.content}' | sha256sum | awk '{print $1}'"]
@@ -42,7 +41,7 @@ module "backend_secrets" {
 
   project_id       = var.gcp_project_id
   env              = var.env
-  secret_file_path = "${path.module}/config/config.dev.yml"
+  secret_file_path = "${path.module}/config/config.${var.env}.yml"
   yaml_key         = ".region.asne3.repository.backend.secret-keys"
 }
 
@@ -51,7 +50,7 @@ module "frontend_secrets" {
 
   project_id       = var.gcp_project_id
   env              = var.env
-  secret_file_path = "${path.module}/config/config.dev.yml"
+  secret_file_path = "${path.module}/config/config.${var.env}.yml"
   yaml_key         = ".region.asne3.repository.frontend.secret-keys"
 }
 

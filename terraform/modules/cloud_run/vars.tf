@@ -69,11 +69,11 @@ variable "health_check_path" {
   nullable    = false
 }
 
-variable "vpc_connector_id" {
-  description = "The VPC connector id"
-  type        = string
-  nullable    = false
-}
+# variable "vpc_connector_id" {
+#   description = "The VPC connector id"
+#   type        = string
+#   nullable    = false
+# }
 
 variable "egress" {
   description = "The egress settings"

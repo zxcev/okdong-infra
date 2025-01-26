@@ -7,10 +7,10 @@ resource "google_cloud_run_v2_service" "it" {
   # 기본적으로 삭제 방지
   deletion_protection = false
   template {
-    vpc_access {
-      connector = var.vpc_connector_id
-      egress    = var.egress
-    }
+    # vpc_access {
+    #   connector = var.vpc_connector_id
+    #   egress    = var.egress
+    # }
     service_account = google_service_account.it.email
     containers {
       image = var.image_url
