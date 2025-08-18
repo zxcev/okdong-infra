@@ -9,8 +9,10 @@ resource "google_cloud_run_v2_service" "it" {
   template {
     scaling {
       max_instance_count = 10
-
+      # 필요시 min_instance_count 도 설정 가능
+      # min_instance_count = 0
     }
+
     # vpc_access {
     #   connector = var.vpc_connector_id
     #   egress    = var.egress
@@ -19,7 +21,7 @@ resource "google_cloud_run_v2_service" "it" {
     containers {
       image = var.image_url
       dynamic "env" {
-        for_each = var.envs
+        for_each = { for k, v in var.envs : k => v if !(k == "PORT" || k == "K_SERVICE" || k == "K_REVISION" || k == "K_CONFIGURATION") }
         content {
           name  = env.key
           value = env.value
@@ -46,7 +48,7 @@ resource "google_cloud_run_v2_service" "it" {
       resources {
         limits = {
           "cpu"    = "1"
-          "memory" = "1Gi"
+          "memory" = "512Mi"
         }
       }
     }
