@@ -15,13 +15,13 @@ resource "google_service_account" "bastion_host" {
   display_name = "${var.env}-bastion-host"
 }
 
-resource "google_project_iam_binding" "bastion_host_sql_client" {
-  project = var.project_id
-  role    = "roles/cloudsql.client"
-  members = [
-    "serviceAccount:${google_service_account.bastion_host.email}"
-  ]
-}
+# resource "google_project_iam_binding" "bastion_host_sql_client" {
+#   project = var.project_id
+#   role    = "roles/cloudsql.client"
+#   members = [
+#     "serviceAccount:${google_service_account.bastion_host.email}"
+#   ]
+# }
 
 resource "google_compute_instance" "bastion_host" {
   allow_stopping_for_update = true
