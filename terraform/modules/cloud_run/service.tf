@@ -7,6 +7,10 @@ resource "google_cloud_run_v2_service" "it" {
   # 기본적으로 삭제 방지
   deletion_protection = false
   template {
+    scaling {
+      max_instance_count = 10
+
+    }
     # vpc_access {
     #   connector = var.vpc_connector_id
     #   egress    = var.egress
@@ -42,7 +46,7 @@ resource "google_cloud_run_v2_service" "it" {
       resources {
         limits = {
           "cpu"    = "1"
-          "memory" = "512Mi"
+          "memory" = "1Gi"
         }
       }
     }

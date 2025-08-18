@@ -3,13 +3,13 @@ region:
     repository:
       frontend:
         name: frontend
-        tag: 764c3ed94f56a224cb682161691bb1dc75a09715
+        tag: 3f98afa6718d2b6b2878ef0fcda67a67639652f1
         secret-keys:
           - next-public-google-analytic-key
           - next-public-kakao-js-key
       backend:
         name: backend
-        tag: 7c71045a2d1e5cfad0be9f1578a3b30f740f5886
+        tag: c95c5dec7c15a2e6a0c17649dc9e253da5b72564
         secret-keys:
           - db-password
           - discord-webhook-url
@@ -17,3 +17,4 @@ region:
           - jwt-secret
           - jwt-refresh-secret
           - youtube-api-key
+          - gcp-storage-key
