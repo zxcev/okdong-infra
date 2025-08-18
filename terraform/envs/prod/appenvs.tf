@@ -14,7 +14,6 @@ locals {
   # 3개가 합쳐져서 backend_envs란 객체가 되어 실제 backend app에 전달됨
   backend_envs = merge(module.backend_secrets.secrets, {
     NODE_ENV                    = var.env
-    PORT                        = "5000"
     JWT_EXPIRATION_TIME         = "1h"
     JWT_REFRESH_EXPIRATION_TIME = "7d"
     DB_USERNAME                 = "okdonguser"
