@@ -17,3 +17,5 @@ region:
           - jwt-secret
           - jwt-refresh-secret
           - youtube-api-key
+          - aws-access-key
+          - aws-secret-key

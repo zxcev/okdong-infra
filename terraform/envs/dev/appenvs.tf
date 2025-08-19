@@ -31,8 +31,8 @@ locals {
     AWS_REGION         = "ap-northeast-2"
     AWS_ECR_URI        = "590183821954.dkr.ecr.ap-northeast-2.amazonaws.com/ok-dong-server"
     AWS_BUCKET_NAME    = "okdong-bucket"
-    AWS_ACCESS_KEY     = "***REMOVED***"
-    AWS_SECRET_KEY     = "***REMOVED***"
+    AWS_ACCESS_KEY     = module.backend_secrets.secrets["aws-access-key"]
+    AWS_SECRET_KEY     = module.backend_secrets.secrets["aws-secret-key"]
     AWS_BUCKET_ADDRESS = "https://okdong-bucket.s3.ap-northeast-2.amazonaws.com/"
 
   })
